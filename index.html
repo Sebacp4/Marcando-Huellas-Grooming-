@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth"><head><script id="aura-preview-performance-controller">
+(function() {
+if (window.__auraPreviewPerformanceController) return;
+const nativeRequestAnimationFrame = window.requestAnimationFrame
+? window.requestAnimationFrame.bind(window)
+: function(callback) { return window.setTimeout(function() { callback(Date.now()); }, 16); };
+const nativeCancelAnimationFrame = window.cancelAnimationFrame
+? window.cancelAnimationFrame.bind(window)
+: window.clearTimeout.bind(window);
+const nativeSetInterval = window.setInterval.bind(window);
+let paused = false;
+let nextFrameId = 1;
+const frameRecords = new Map();
+const pausedFrameCallbacks = new Map();
+const style = document.createElement('style');
+style.id = 'aura-preview-performance-style';
+style.textContent = [
+'html[data-aura-preview-paused="true"] *,',
+'html[data-aura-preview-paused="true"] *::before,',
+'html[data-aura-preview-paused="true"] *::after {',
+'  animation-play-state: paused !important;',
+'  transition-duration: 0s !important;',
+'  scroll-behavior: auto !important;',
+'}'
+].join('\n');
+document.head.appendChild(style);
+window.requestAnimationFrame = function(callback) {
+const frameId = nextFrameId++;
+if (paused) {
+pausedFrameCallbacks.set(frameId, callback);
+frameRecords.set(frameId, { paused: true });
+return frameId;
+}
+const nativeFrameId = nativeRequestAnimationFrame(function(timestamp) {
+frameRecords.delete(frameId);
+callback(timestamp);
+});
+frameRecords.set(frameId, { nativeFrameId: nativeFrameId });
+return frameId;
+};
+window.cancelAnimationFrame = function(frameId) {
+const record = frameRecords.get(frameId);
+pausedFrameCallbacks.delete(frameId);
+if (record && typeof record.nativeFrameId !== 'undefined') {
+nativeCancelAnimationFrame(record.nativeFrameId);
+}
+frameRecords.delete(frameId);
+};
+window.setInterval = function(callback, delay) {
+const args = Array.prototype.slice.call(arguments, 2);
+return nativeSetInterval(function() {
+if (paused) return;
+callback.apply(this, args);
+}, delay);
+};
+const flushPausedFrames = function() {
+const callbacks = Array.from(pausedFrameCallbacks.entries());
+pausedFrameCallbacks.clear();
+callbacks.forEach(function(entry) {
+const frameId = entry[0];
+const callback = entry[1];
+const nativeFrameId = nativeRequestAnimationFrame(function(timestamp) {
+frameRecords.delete(frameId);
+callback(timestamp);
+});
+frameRecords.set(frameId, { nativeFrameId: nativeFrameId });
+});
+};
+const setPaused = function(nextPaused) {
+const shouldPause = Boolean(nextPaused);
+if (paused === shouldPause) return;
+paused = shouldPause;
+document.documentElement.toggleAttribute('data-aura-preview-paused', paused);
+if (!paused) {
+flushPausedFrames();
+}
+};
+window.__auraPreviewPerformanceController = {
+setPaused: setPaused,
+get paused() {
+return paused;
+}
+};
+window.addEventListener('message', function(event) {
+if (event.source !== window.parent) return;
+if (!event.data || event.data.type !== 'aura-preview-performance-mode') return;
+setPaused(event.data.paused);
+});
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marcando Huellas Grooming | Cuidado profesional a domicilio</title>
+<meta name="description" content="Grooming profesional a domicilio para perros en el Área Metro de Puerto Rico. Baño, secado, corte de uñas, limpieza de oídos y cuidado personalizado.">
+<link rel="icon" type="image/jpeg" href="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/1169c81b-e717-47e3-891e-2a1c8b96be43_320w.jpg">
+<link rel="apple-touch-icon" href="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/1169c81b-e717-47e3-891e-2a1c8b96be43_320w.jpg">
+<meta name="theme-color" content="#22BFA0">
+<!-- Fonts: Fredoka for playful headings, DM Sans for clean body text -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&amp;family=Fredoka:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<!-- Tailwind Configuration -->
+<script>
+tailwind.config = {
+theme: {
+extend: {
+colors: {
+brand: {
+primary: '#22BFA0', // Turquoise
+dark: '#063D37',    // Dark Green
+yellow: '#F7C928',  // Yellow
+cream: '#FFFDF7',   // Soft cream bg
+lightTurq: '#DDF8F1', // Light turquoise
+lightYellow: '#FFF1A8',
+lightGray: '#F5F5F2',
+text: '#25332F'     // Dark body text
+}
+},
+fontFamily: {
+heading: ['Fredoka', 'sans-serif'],
+sans: ['"DM Sans"', 'sans-serif'],
+},
+backgroundImage: {
+'paw-pattern': "url('data:image/svg+xml,%3Csvg width=\"40\" height=\"40\" viewBox=\"0 0 40 40\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cpath d=\"M12 20c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4zm16 0c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4zM20 12c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4zm0 20c-4.4 0-8-3.6-8-8 0-1.1.2-2.1.6-3.1 1.7 2.1 4.4 3.1 7.4 3.1s5.7-1 7.4-3.1c.4 1 .6 2 .6 3.1 0 4.4-3.6 8-8 8z\" fill=\"%2322BFA0\" fill-opacity=\"0.1\" fill-rule=\"evenodd\"/%3E%3C/svg%3E')"
+}
+}
+}
+}
+</script>
+<style>
+/* Custom Utilities to avoid using arbitrary values heavily in HTML */
+.hide-scrollbar::-webkit-scrollbar {
+display: none;
+}
+.hide-scrollbar {
+-ms-overflow-style: none;
+scrollbar-width: none;
+}
+.bubble-divider {
+position: absolute;
+bottom: -1px; /* Prevent sub-pixel gaps */
+left: 0;
+width: 100%;
+overflow: hidden;
+line-height: 0;
+transform: rotate(180deg);
+}
+.bubble-divider svg {
+position: relative;
+display: block;
+width: calc(100% + 1.3px);
+height: 80px; /* Base height for SVG */
+}
+@media (min-width: 768px) {
+.bubble-divider svg {
+height: 120px;
+}
+}
+</style>
+<style>
+#menu-btn.open .menu-bar-1{transform:translateY(0) rotate(45deg);}#menu-btn.open .menu-bar-2{opacity:0;}#menu-btn.open .menu-bar-3{transform:translateY(0) rotate(-45deg);}
+</style></head>
+  <body class="font-sans text-brand-text bg-brand-cream text-lg antialiased selection:bg-brand-primary selection:text-white">
+    <!-- Header -->
+    <header id="navbar" class="fixed top-0 left-0 w-full z-50 transition-all duration-300 backdrop-blur-md border-b border-brand-dark/10 bg-brand-cream/90 shadow-sm py-4">
+      <div class="max-w-7xl mx-auto px-6 md:px-8 flex justify-between items-center">
+        <!-- Logo -->
+        <a href="#inicio" class="flex items-center z-50 relative inline-block">
+          <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/09f686d6-28a6-4299-ba84-af19d796cc21_800w.png" alt="Marcando Huellas Grooming" class="w-[145px] md:w-[185px] max-h-[50px] md:max-h-[58px] object-contain h-auto">
+        </a>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden items-center gap-8 md:flex">
+          <a href="#inicio" class="font-semibold text-brand-dark hover:text-brand-primary transition-colors text-base">
+            Inicio
+          </a>
+          <a href="#nosotros" class="font-semibold text-brand-dark hover:text-brand-primary transition-colors text-base">
+            Nosotros
+          </a>
+          <a href="#servicios" class="font-semibold text-brand-dark hover:text-brand-primary transition-colors text-base">
+            Servicios
+          </a>
+          <a href="galeria.html" class="font-semibold text-brand-dark hover:text-brand-primary transition-colors text-base">
+            Galería
+          </a>
+          <a href="#contacto" class="font-semibold text-brand-dark hover:text-brand-primary transition-colors text-base">
+            Contacto
+          </a>
+        </nav>
+
+        <!-- CTA Desktop -->
+        <div class="hidden md:block">
+          <a href="https://wa.me/17874454897?text=Hola%2C%20vi%20la%20p%C3%A1gina%20de%20Marcando%20Huellas%20Grooming%20y%20me%20gustar%C3%ADa%20reservar%20una%20cita%20para%20mi%20mascota.%20%C2%BFQu%C3%A9%20disponibilidad%20tienen%3F" target="_blank" class="bg-brand-yellow text-brand-dark font-semibold px-6 py-3 rounded-full hover:-translate-y-1 hover:shadow-lg transition-all duration-300 inline-flex items-center justify-center text-center whitespace-nowrap leading-[1.2] text-base" rel="noopener noreferrer">
+            Reserva tu cita
+          </a>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button type="button" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="mobile-menu-panel" class="z-[70] relative flex flex-col justify-center items-center w-11 h-11 bg-transparent hover:bg-brand-lightTurq/50 rounded-lg transition-colors md:hidden" id="menu-btn">
+          <span class="menu-bar-1 block absolute w-6 h-[2px] bg-brand-dark rounded-full transition-all duration-[250ms] ease-in-out -translate-y-2"></span>
+          <span class="menu-bar-2 block transition-all duration-[250ms] ease-in-out w-6 h-[2px] rounded-full absolute bg-brand-dark"></span>
+          <span class="menu-bar-3 block absolute w-6 h-[2px] bg-brand-dark rounded-full transition-all duration-[250ms] ease-in-out translate-y-2"></span>
+        </button>
+      </div>
+    </header>
+    <!-- Mobile Navigation Menu -->
+    <div id="mobile-menu-wrapper" class="fixed inset-0 z-40 md:hidden">
+      <!-- Dark Overlay -->
+      <div class="transition-opacity duration-300 ease-in-out absolute top-0 right-0 bottom-0 left-0 bg-brand-dark/60 cursor-pointer" id="mobile-menu-overlay"></div>
+
+      <!-- Sliding Menu Panel -->
+      <div id="mobile-menu-panel" class="absolute top-0 right-0 z-[41] h-[100dvh] w-[85%] max-w-[340px] bg-brand-cream shadow-[-8px_0_24px_rgba(6,61,55,0.20)] transition-transform duration-300 ease-in-out flex flex-col pt-24 pb-8 px-6 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Navegación móvil">
+        <!-- Logo inside menu -->
+        <div class="mb-6 border-b border-brand-dark/10 pb-6 shrink-0">
+          <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/09f686d6-28a6-4299-ba84-af19d796cc21_800w.png" alt="Marcando Huellas Grooming" class="w-[150px] h-auto object-contain">
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex flex-col shrink-0">
+          <a href="#inicio" class="mobile-nav-link flex items-center min-h-[52px] text-[17px] font-semibold text-brand-dark hover:text-brand-primary border-b border-brand-dark/10 transition-colors">
+            Inicio
+          </a>
+
+          <a href="#nosotros" class="mobile-nav-link flex items-center min-h-[52px] text-[17px] font-semibold text-brand-dark hover:text-brand-primary border-b border-brand-dark/10 transition-colors">
+            Nosotros
+          </a>
+
+          <a href="#servicios" class="mobile-nav-link flex items-center min-h-[52px] text-[17px] font-semibold text-brand-dark hover:text-brand-primary border-b border-brand-dark/10 transition-colors">
+            Servicios y Precios
+          </a>
+
+          <a href="galeria.html" class="mobile-nav-link flex items-center min-h-[52px] text-[17px] font-semibold text-brand-dark hover:text-brand-primary border-b border-brand-dark/10 transition-colors">
+            Galería
+          </a>
+
+          <a href="#preguntas" class="mobile-nav-link flex items-center min-h-[52px] text-[17px] font-semibold text-brand-dark hover:text-brand-primary border-b border-brand-dark/10 transition-colors">
+            Preguntas Frecuentes
+          </a>
+
+          <a href="#contacto" class="mobile-nav-link flex items-center min-h-[52px] text-[17px] font-semibold text-brand-dark hover:text-brand-primary transition-colors">
+            Contacto
+          </a>
+        </nav>
+
+        <!-- CTA Buttons -->
+        <div class="mt-auto pt-8 flex flex-col gap-4 shrink-0">
+          <a href="tel:+17874454897" class="mobile-nav-link flex items-center justify-center min-h-[50px] w-full border-2 border-brand-dark text-brand-dark font-semibold rounded-xl hover:bg-brand-dark hover:text-white transition-colors">
+            Llamar Ahora
+          </a>
+
+          <a href="https://wa.me/17874454897?text=Hola%2C%20vi%20la%20p%C3%A1gina%20de%20Marcando%20Huellas%20Grooming%20y%20me%20gustar%C3%ADa%20reservar%20una%20cita%20para%20mi%20mascota.%20%C2%BFQu%C3%A9%20disponibilidad%20tienen%3F" target="_blank" class="mobile-nav-link flex items-center justify-center min-h-[50px] w-full bg-brand-yellow text-brand-dark font-semibold rounded-xl shadow-sm hover:shadow-md transition-all" rel="noopener noreferrer">
+            Reservar por WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+    <!-- SECTION 1: HERO -->
+    <section class="md:pt-40 md:pb-72 overflow-hidden border-brand-yellow bg-[url(https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/777dcf02-df8f-4ba8-a7e1-95cd0d54d860_3840w.png)] bg-cover bg-center border-b-8 pb-56 relative pt-48" style="position:relative; overflow:hidden; isolation:isolate" id="inicio">
+      <video src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/generated-videos/5e99dc9a-8d1a-41ca-adf6-2fc0f69238e0/1781565306580-26a26f47-328c-4482-ac54-4a16496cb1b8.mp4" poster="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/777dcf02-df8f-4ba8-a7e1-95cd0d54d860_3840w.png" data-aura-generated-video="true" data-aura-video-preset="loop-in-view" muted="" playsinline="" preload="metadata" loop="" data-aura-generated-video-bg="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0" class=""></video>
+      <!-- Decorative Background Elements -->
+      <i data-lucide="paw-print" class="absolute top-24 left-10 w-12 h-12 text-white/20 -rotate-12" stroke-width="1.5"></i>
+      <i data-lucide="paw-print" class="absolute top-24 left-10 w-12 h-12 text-white/20 -rotate-12" stroke-width="1.5"></i>
+      <div class="absolute top-1/3 left-1/4 w-4 h-4 bg-white/40 rounded-full animate-bounce" style="animation-delay: 0s;"></div>
+      <div class="absolute top-1/4 right-1/3 w-6 h-6 bg-brand-yellow/60 rounded-full animate-bounce" style="animation-delay: 1s;"></div>
+      <div class="absolute bottom-1/3 left-1/5 w-8 h-8 bg-white/30 rounded-full animate-bounce" style="animation-delay: 0.5s;"></div>
+
+      <div class="absolute inset-0 bg-brand-dark/40 pointer-events-none z-10"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-brand-dark/90 via-brand-dark/40 to-transparent pointer-events-none z-10"></div>
+      <div class="max-w-5xl mx-auto px-6 text-center relative z-20">
+        <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/09f686d6-28a6-4299-ba84-af19d796cc21_800w.png" alt="Marcando Huellas Grooming" class="block md:hidden mx-auto w-[170px] h-auto object-contain mb-5">
+        <h1 class="text-4xl md:text-6xl lg:text-7xl font-heading font-semibold text-white tracking-tight leading-tight mb-6">
+          Cuidado profesional para
+          <span class="text-brand-yellow relative whitespace-nowrap">
+            tu mascota
+            <svg class="absolute w-full h-3 -bottom-1 left-0 text-brand-dark/20" viewBox="0 0 100 20" preserveAspectRatio="none">
+              <path d="M0 10 Q 50 20 100 10" stroke="currentColor" stroke-width="4" fill="transparent" class=""></path>
+            </svg>
+          </span>
+        </h1>
+
+        <p class="text-white/90 text-xl md:text-2xl max-w-2xl mx-auto font-medium leading-relaxed mb-14 md:mb-10">
+          Especialistas en el cuidado y la belleza de tu mascota, ofreciendo un
+          servicio seguro, profesional y lleno de amor.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="https://wa.me/17874454897?text=Hola%2C%20vi%20la%20p%C3%A1gina%20de%20Marcando%20Huellas%20Grooming%20y%20me%20gustar%C3%ADa%20reservar%20una%20cita%20para%20mi%20mascota.%20%C2%BFQu%C3%A9%20disponibilidad%20tienen%3F" target="_blank" class="w-full sm:w-auto bg-brand-yellow text-brand-dark font-semibold px-8 py-4 rounded-full text-lg hover:-translate-y-1 hover:shadow-xl transition-all duration-300 inline-flex items-center justify-center text-center whitespace-nowrap leading-[1.2]" rel="noopener noreferrer">
+            Reserva por WhatsApp
+          </a>
+          <a href="tel:+17874454897" class="w-full sm:w-auto bg-white/10 text-white font-medium px-8 py-4 rounded-full text-lg hover:bg-white/20 transition-all duration-300 inline-flex items-center justify-center text-center whitespace-nowrap leading-[1.2] backdrop-blur-sm">
+            Llamar ahora
+          </a>
+        </div>
+      </div>
+
+      <!-- Pet Group Imagery overlapping bubble -->
+      <div class="absolute bottom-10 md:bottom-16 left-1/2 transform -translate-x-1/2 z-20 w-full max-w-3xl px-4 flex justify-center items-end pointer-events-none">
+        <!-- Speech Bubble -->
+
+        <!-- We use a representative clean image with transparent-like framing since we can't inject actual PNG cutouts -->
+        <div class="relative w-full max-w-[600px] h-64 md:h-80 mx-auto"></div>
+      </div>
+
+      <!-- Organic Bubble Transition Bottom -->
+      <div class="bubble-divider fill-brand-cream">
+        <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none" class="">
+          <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class=""></path>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SECTION 2: SERVICES INTRO -->
+    <section class="py-20 md:py-28 bg-brand-cream relative z-10">
+      <div class="max-w-6xl mx-auto px-6 text-center">
+        <h2 class="text-3xl md:text-5xl font-heading font-semibold text-brand-dark tracking-tight mb-6">
+          Cuidado, bienestar y mucho amor
+        </h2>
+        <p class="text-brand-text max-w-3xl mx-auto text-xl mb-16 opacity-90 leading-relaxed">
+          Cada mascota recibe atención personalizada, paciencia y el cuidado que
+          merece. Nuestro propósito es que se sienta cómoda y termine cada
+          visita limpia, feliz y lista para brillar.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 relative">
+          <!-- Decorative Elements -->
+          <i data-lucide="scissors" class="absolute -top-10 -left-6 text-brand-lightTurq w-16 h-16 -rotate-12 hidden lg:block" stroke-width="1.5"></i>
+          <i data-lucide="spray-can" class="absolute -bottom-10 -right-6 text-brand-lightYellow w-16 h-16 rotate-12 hidden lg:block" stroke-width="1.5"></i>
+
+          <!-- Feature 1 -->
+          <div class="flex flex-col items-center group">
+            <div class="w-20 h-20 bg-brand-lightTurq rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 text-brand-dark">
+              <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" style="color: rgb(6, 61, 55); width: 40px; height: 40px" class="w-[40px] h-[40px]" data-solar="hand-heart-outline" data-icon-set="solar" data-icon-replaced="true" stroke-width="1.5">
+                <path fill="#063d37" fill-rule="evenodd" d="M15.583 1.42c1.312.441 2.167 1.676 2.167 3.295c0 1.017-.578 1.954-1.223 2.7c-.663.769-1.501 1.458-2.235 1.993l-.093.068c-.712.52-1.3.95-2.199.95c-.9 0-1.486-.43-2.198-.95l-.094-.068c-.734-.535-1.572-1.224-2.235-1.992C6.83 6.669 6.25 5.732 6.25 4.715c0-1.619.855-2.853 2.167-3.295c1.12-.377 2.422-.128 3.583.717c1.161-.845 2.464-1.094 3.583-.717m-.478 1.422c-.652-.22-1.625-.078-2.597.816a.75.75 0 0 1-1.015 0c-.973-.894-1.945-1.036-2.597-.816c-.626.21-1.146.814-1.146 1.873c0 .467.285 1.055.859 1.721c.556.645 1.292 1.257 1.983 1.76c.843.615 1.043.73 1.408.73s.565-.115 1.409-.73c.69-.503 1.426-1.115 1.982-1.76c.575-.666.86-1.254.86-1.721c0-1.06-.521-1.663-1.146-1.873M8.684 14.448c1.866-.362 3.863-.28 5.48.684c.226.135.44.304.625.512c.376.422.57.947.579 1.473q.286-.186.577-.407l1.808-1.365a2.64 2.64 0 0 1 3.124 0c.835.63 1.169 1.763.57 2.722c-.425.682-1.065 1.625-1.717 2.229c-.66.61-1.597 1.123-2.306 1.466c-.862.416-1.792.645-2.697.792c-1.85.3-3.774.253-5.602-.123a14.3 14.3 0 0 0-2.865-.293H4a.75.75 0 0 1 0-1.5h2.26c1.062 0 2.135.11 3.168.324a14.1 14.1 0 0 0 5.06.111c.828-.134 1.602-.333 2.284-.662c.683-.33 1.451-.764 1.938-1.216c.493-.456 1.044-1.247 1.465-1.921c.127-.204.109-.498-.202-.733a1.14 1.14 0 0 0-1.316 0l-1.807 1.366c-.722.545-1.61 1.128-2.711 1.303a9 9 0 0 1-.347.049q-.086.015-.179.02a10 10 0 0 1-1.932 0a.75.75 0 1 1 .141-1.493c.628.059 1.19.046 1.668-.003l.03-.003a.742.742 0 0 0 .15-1.138a1.2 1.2 0 0 0-.275-.222c-1.181-.705-2.759-.822-4.426-.5a12.1 12.1 0 0 0-4.535 1.935a.75.75 0 0 1-.868-1.224a13.6 13.6 0 0 1 5.118-2.183" clip-rule="evenodd" class=""></path>
+              </svg>
+            </div>
+            <h3 class="font-heading font-semibold text-xl text-brand-dark mb-3 tracking-tight">
+              Trato personalizado
+            </h3>
+            <p class="text-brand-text text-base opacity-80">
+              Cada mascota recibe atención de acuerdo con sus necesidades.
+            </p>
+          </div>
+          <!-- Feature 2 -->
+          <div class="flex flex-col items-center group">
+            <div class="w-20 h-20 bg-brand-lightTurq rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 text-brand-dark">
+              <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" style="color: rgb(6, 61, 55); width: 40px; height: 40px" class="w-[40px] h-[40px]" data-simple-icons="datadog" data-icon-set="simple-icons" data-icon-replaced="true" stroke-width="1.5">
+                <path fill="#063d37" d="m19.57 17.04l-1.997-1.316l-1.665 2.782l-1.937-.567l-1.706 2.604l.087.82l9.274-1.71l-.538-5.794zm-8.649-2.498l1.488-.204c.241.108.409.15.697.223c.45.117.97.23 1.741-.16c.18-.088.553-.43.704-.625l6.096-1.106l.622 7.527l-10.444 1.882zm11.325-2.712l-.602.115L20.488 0L.789 2.285l2.427 19.693l2.306-.334c-.184-.263-.471-.581-.96-.989c-.68-.564-.44-1.522-.039-2.127c.53-1.022 3.26-2.322 3.106-3.956c-.056-.594-.15-1.368-.702-1.898c-.02.22.017.432.017.432s-.227-.289-.34-.683c-.112-.15-.2-.199-.319-.4c-.085.233-.073.503-.073.503s-.186-.437-.216-.807c-.11.166-.137.48-.137.48s-.241-.69-.186-1.062c-.11-.323-.436-.965-.343-2.424c.6.421 1.924.321 2.44-.439c.171-.251.288-.939-.086-2.293c-.24-.868-.835-2.16-1.066-2.651l-.028.02c.122.395.374 1.223.47 1.625c.293 1.218.372 1.642.234 2.204c-.116.488-.397.808-1.107 1.165c-.71.358-1.653-.514-1.713-.562c-.69-.55-1.224-1.447-1.284-1.883c-.062-.477.275-.763.445-1.153c-.243.07-.514.192-.514.192s.323-.334.722-.624c.165-.109.262-.178.436-.323a10 10 0 0 0-.456.003s.42-.227.855-.392c-.318-.014-.623-.003-.623-.003s.937-.419 1.678-.727c.509-.208 1.006-.147 1.286.257c.367.53.752.817 1.569.996c.501-.223.653-.337 1.284-.509c.554-.61.99-.688.99-.688s-.216.198-.274.51c.314-.249.66-.455.66-.455s-.134.164-.259.426l.03.043c.366-.22.797-.394.797-.394s-.123.156-.268.358c.277-.002.838.012 1.056.037c1.285.028 1.552-1.374 2.045-1.55c.618-.22.894-.353 1.947.68c.903.888 1.609 2.477 1.259 2.833c-.294.295-.874-.115-1.516-.916a3.5 3.5 0 0 1-.716-1.562a1.53 1.53 0 0 0-.497-.85s.23.51.23.96c0 .246.03 1.165.424 1.68c-.039.076-.057.374-.1.43c-.458-.554-1.443-.95-1.604-1.067c.544.445 1.793 1.468 2.273 2.449c.453.927.186 1.777.416 1.997c.065.063.976 1.197 1.15 1.767c.306.994.019 2.038-.381 2.685l-1.117.174c-.163-.045-.273-.068-.42-.153c.08-.143.241-.5.243-.572l-.063-.111c-.348.492-.93.97-1.414 1.245c-.633.359-1.363.304-1.838.156c-1.348-.415-2.623-1.327-2.93-1.566c0 0-.01.191.048.234c.34.383 1.119 1.077 1.872 1.56l-1.605.177l.759 5.908c-.337.048-.39.071-.757.124c-.325-1.147-.946-1.895-1.624-2.332c-.599-.384-1.424-.47-2.214-.314l-.05.059a2.85 2.85 0 0 1 1.863.444c.654.413 1.181 1.481 1.375 2.124c.248.822.42 1.7-.248 2.632c-.476.662-1.864 1.028-2.986.237c.3.481.705.876 1.25.95c.809.11 1.577-.03 2.106-.574c.452-.464.69-1.434.628-2.456l.714-.104l.258 1.834l11.827-1.424zM15.05 6.848c-.034.075-.085.125-.007.37l.004.014l.013.032l.032.073c.14.287.295.558.552.696q.1-.017.207-.023c.242-.01.395.028.492.08c.009-.048.01-.119.005-.222c-.018-.364.072-.982-.626-1.308c-.264-.122-.634-.084-.757.068a.3.3 0 0 1 .058.013c.186.066.06.13.027.207m1.958 3.392c-.092-.05-.52-.03-.821.005c-.574.068-1.193.267-1.328.372c-.247.191-.135.523.047.66c.511.382.96.638 1.432.575c.29-.038.546-.497.728-.914c.124-.288.124-.598-.058-.698m-5.077-2.942c.162-.154-.805-.355-1.556.156c-.554.378-.571 1.187-.041 1.646c.053.046.096.078.137.104a4.8 4.8 0 0 1 1.396-.412c.113-.125.243-.345.21-.745c-.044-.542-.455-.456-.146-.749"></path>
+              </svg>
+            </div>
+            <h3 class="font-heading font-semibold text-xl text-brand-dark mb-3 tracking-tight">
+              Grooming profesional
+            </h3>
+            <p class="text-brand-text text-base opacity-80">
+              Cuidado, higiene y atención a cada detalle estético.
+            </p>
+          </div>
+          <!-- Feature 3 -->
+          <div class="flex flex-col items-center group">
+            <div class="w-20 h-20 bg-brand-lightTurq rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 text-brand-dark">
+              <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 256 128" class="w-[40px] h-[40px]" data-logos="apache-superset-icon" data-icon-set="logos" data-icon-replaced="true" stroke-width="1.5" style="color: rgb(6, 61, 55); width: 40px; height: 40px">
+                <path fill="#484848" d="M190.219 0c-21.95 0-42.17 12.349-61.71 33.925C109.307 12.01 88.749 0 65.78 0C27.751 0 0 27.14 0 63.678s27.75 63.338 65.781 63.338c23.375 0 41.49-10.958 61.71-32.806c19.541 21.916 39.421 32.874 62.728 32.874c38.03-.068 65.781-26.767 65.781-63.406C256 27.038 228.25 0 190.219 0M66.052 88.68c-16.114 0-25.715-10.618-25.715-24.663s9.601-24.969 25.715-24.969c13.57 0 24.664 10.924 36.674 25.647c-11.331 13.706-23.307 23.986-36.674 23.986m123.013 0c-13.366 0-24.663-10.618-36.673-24.663c12.35-14.724 22.968-24.969 36.673-24.969c16.115 0 25.614 11.06 25.614 24.969s-9.499 24.664-25.614 24.664"></path>
+                <path fill="#20a7c9" d="m156.124 117.958l25.58-30.533c-10.178-3.053-19.575-12.213-29.312-23.578l-24.9 30.363a111.9 111.9 0 0 0 28.632 23.748m-27.615-84.067a115.1 115.1 0 0 0-28.463-24.29L74.432 40.473c9.737 3.392 18.354 12.145 27.513 23.306l1.018.713z"></path>
+              </svg>
+            </div>
+            <h3 class="font-heading font-semibold text-xl text-brand-dark mb-3 tracking-tight">
+              Experiencia sin estrés
+            </h3>
+            <p class="text-brand-text text-base opacity-80">
+              Trabajamos con paciencia para crear un ambiente tranquilo.
+            </p>
+          </div>
+          <!-- Feature 4 -->
+          <div class="flex flex-col items-center group">
+            <div class="w-20 h-20 bg-brand-lightTurq rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 text-brand-dark">
+              <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 576 512" class="w-[40px] h-[40px]" style="color: rgb(6, 61, 55);">
+                <path fill="#063d37" d="M575.8 255.5c0 18-15 32.1-32 32.1h-32l.7 160.2c0 2.7-.2 5.4-.5 8.1V472c0 22.1-17.9 40-40 40H456c-1.1 0-2.2 0-3.3-.1c-1.4 .1-2.8 .1-4.2 .1H416 392c-22.1 0-40-17.9-40-40V448 384c0-17.7-14.3-32-32-32H256c-17.7 0-32 14.3-32 32v64 24c0 22.1-17.9 40-40 40H160 128.1c-1.5 0-3-.1-4.5-.2c-1.2 .1-2.4 .2-3.6 .2H104c-22.1 0-40-17.9-40-40V360c0-.9 0-1.9 .1-2.8V287.6H32c-18 0-32-14-32-32.1c0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 7L564.8 231.5c8 7 12 15 11 24z"></path>
+              </svg>
+            </div>
+            <h3 class="font-heading font-semibold text-xl text-brand-dark mb-3 tracking-tight">
+              Servicio a domicilio
+            </h3>
+            <p class="text-brand-text text-base opacity-80">
+              Llevamos el cuidado de tu mascota directamente hasta ti.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: ABOUT / WHY CHOOSE US -->
+    <section id="nosotros" class="py-24 bg-brand-lightTurq bg-paw-pattern relative">
+      <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
+        <!-- Left Side -->
+        <div class="relative">
+          <!-- Title & Text -->
+          <div class="mb-10 lg:mb-14 relative z-10">
+            <h2 class="text-4xl md:text-5xl font-heading font-semibold text-brand-dark tracking-tight mb-6 leading-tight">
+              Grooming con amor y paciencia
+              <i data-lucide="heart" class="inline w-8 h-8 text-brand-primary fill-brand-primary/20 -mt-2 animate-pulse" stroke-width="1.5"></i>
+            </h2>
+            <p class="text-brand-text text-xl leading-relaxed opacity-90 max-w-lg">
+              En Marcando Huellas Grooming nos enfocamos en el bienestar, la
+              seguridad y la comodidad de cada mascota. No se trata solamente de
+              un servicio de grooming, sino de una experiencia de cuidado
+              realizada con cariño.
+            </p>
+          </div>
+
+          <!-- Image container with organic shape -->
+          <div class="relative z-10 w-full max-w-md mx-auto lg:mx-0">
+            <!-- Decor background shape -->
+            <div class="absolute -inset-4 bg-brand-yellow rounded-t-full rounded-b-[4rem] -z-10 rotate-3"></div>
+            <div class="absolute -inset-4 bg-brand-primary rounded-t-full rounded-b-[4rem] -z-20 -rotate-3 opacity-50"></div>
+
+            <div class="aspect-[4/5] rounded-t-full rounded-b-[3rem] overflow-hidden border-2 border-brand-dark relative">
+              <img src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Groomer acariciando a un perro" class="w-full h-full object-cover">
+            </div>
+
+            <!-- Floating Badge -->
+            <div class="-right-8 border-brand-dark bg-white border rounded-2xl pt-4 pr-4 pb-4 pl-4 absolute top-10 shadow-xl -translate-x-3 -translate-y-16 rotate-6">
+              <div class="flex items-center gap-2">
+                <i data-lucide="calendar-check" class="text-brand-primary w-6 h-6" stroke-width="1.5"></i>
+                <div class="">
+                  <p class="text-brand-dark leading-none text-base font-semibold tracking-tight font-heading -translate-x-3">
+                    3 Años
+                  </p>
+                  <p class="text-brand-text text-xs opacity-70 -translate-x-4">
+                    de experiencia
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side Grid -->
+        <div class="grid sm:grid-cols-2 gap-6 relative z-10 mt-8 lg:mt-0">
+          <!-- Card 1 -->
+          <div class="bg-white rounded-3xl p-8 border border-brand-dark/10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-transform">
+            <div class="w-12 h-12 bg-brand-lightTurq text-brand-dark rounded-xl flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <path fill="currentColor" d="M310.6 361.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L160.5 301.9l-11.3 11.3C80.8 381.6 42.6 422.3 14 454.4c-6.8 7.7-18.4 9.1-26.9 3.2s-11.8-16.1-7.5-24.5l64-128c5.4-10.7 15.6-18.4 27.4-20.9l51.5-10.9-20.9-10.5c-15.6-7.8-23.7-25-19.6-42.1s19.3-28.7 36.8-28.7H256c35.3 0 64 28.7 64 64V288c0 10.3 3.5 20.2 9.8 28.3l69.9 89.9L310.6 361.4zM475.4 35.4c-47.3-47.3-124.1-47.3-171.4 0L256 83.4 208 35.4c-47.3-47.3-124.1-47.3-171.4 0s-47.3 124.1 0 171.4l191.7 191.7c11.2 11.2 29.5 11.2 40.8 0L460.9 206.8l14.5-14.5c47.3-47.3 47.3-124.1 0-171.4z"></path>
+              </svg>
+            </div>
+            <h3 class="font-heading font-semibold text-xl text-brand-dark mb-2 tracking-tight">
+              Cuidado con cariño
+            </h3>
+            <p class="text-brand-text text-base opacity-80">
+              Tratamos a cada mascota con respeto, paciencia y mucho amor.
+            </p>
+          </div>
+          <!-- Card 2 -->
+          <div class="bg-white rounded-3xl p-8 border border-brand-dark/10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-transform">
+            <div class="w-12 h-12 bg-brand-lightTurq text-brand-dark rounded-xl flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
+                <path fill="currentColor" d="M288 358.3c13.9 8.1 28.8 17.2 41.6 24.5c20.5 11.8 40.8 23.5 52.3 33.2c11.6 9.7 17.4 21.4 15.7 34.2c-1.5 11.4-8.7 20.9-19.1 26.6c-10.6 5.8-24.3 7.8-40.3 6.9c-16.6-1-34.5-4.4-53.6-8.2c-19.2-3.8-39.7-8-60.6-8s-41.4 4.2-60.6 8c-19.1 3.8-37 7.2-53.6 8.2c-16 1-29.7-1.1-40.3-6.9c-10.4-5.7-17.6-15.3-19.1-26.6c-1.7-12.8 4.1-24.5 15.7-34.2c11.5-9.7 31.8-21.4 52.3-33.2c12.8-7.3 27.7-16.4 41.6-24.5V262.5c-35.1-33.8-56.9-81.2-56.9-134.5C104 57.3 161.3 0 232 0s128 57.3 128 128c0 53.3-21.8 100.7-56.9 134.5v95.8zM232 192c35.3 0 64-28.7 64-64s-28.7-64-64-64s-64 28.7-64 64s28.7 64 64 64z"></path>
+              </svg>
+            </div>
+            <h3 class="font-heading font-semibold text-xl text-brand-dark mb-2 tracking-tight">
+              Atención profesional
+            </h3>
+            <p class="text-brand-text text-base opacity-80">
+              Contamos con 3 años de experiencia cuidando la imagen e higiene.
+            </p>
+          </div>
+          <!-- Card 3 -->
+          <div class="bg-white rounded-3xl p-8 border border-brand-dark/10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-transform">
+            <div class="w-12 h-12 bg-brand-lightTurq text-brand-dark rounded-xl flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
+                <path fill="currentColor" d="M272 384c9.6-31.9 29.5-59.1 49.2-86.2l0 0c5.2-7.1 10.4-14.2 15.4-21.4c19.8-28.5 31.4-63 31.4-100.3C368 78.8 289.2 0 192 0S16 78.8 16 176c0 37.3 11.6 71.9 31.4 100.3c5 7.2 10.2 14.3 15.4 21.4l0 0c19.8 27.1 39.7 54.4 49.2 86.2H272zM192 512c44.2 0 80-35.8 80-80V416H112v16c0 44.2 35.8 80 80 80zM112 176c0 8.8-7.2 16-16 16s-16-7.2-16-16c0-61.9 50.1-112 112-112c8.8 0 16 7.2 16 16s-7.2 16-16 16c-44.2 0-80 35.8-80 80z"></path>
+              </svg>
+            </div>
+            <h3 class="font-heading font-semibold text-xl text-brand-dark mb-2 tracking-tight">
+              Calma y comodidad
+            </h3>
+            <p class="text-brand-text text-base opacity-80">
+              Utilizamos un enfoque tranquilo para ayudar a que se sienta
+              segura.
+            </p>
+          </div>
+          <!-- Card 4 -->
+          <div class="bg-white rounded-3xl p-8 border border-brand-dark/10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-transform">
+            <div class="w-12 h-12 bg-brand-lightTurq text-brand-dark rounded-xl flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                <path fill="currentColor" d="M575.8 255.5c0 18-15 32.1-32 32.1h-32l.7 160.2c0 2.7-.2 5.4-.5 8.1V472c0 22.1-17.9 40-40 40H456c-1.1 0-2.2 0-3.3-.1c-1.4 .1-2.8 .1-4.2 .1H416 392c-22.1 0-40-17.9-40-40V448 384c0-17.7-14.3-32-32-32H256c-17.7 0-32 14.3-32 32v64 24c0 22.1-17.9 40-40 40H160 128.1c-1.5 0-3-.1-4.5-.2c-1.2 .1-2.4 .2-3.6 .2H104c-22.1 0-40-17.9-40-40V360c0-.9 0-1.9 .1-2.8V287.6H32c-18 0-32-14-32-32.1c0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 7L564.8 231.5c8 7 12 15 11 24z"></path>
+              </svg>
+            </div>
+            <h3 class="font-heading font-semibold text-xl text-brand-dark mb-2 tracking-tight">
+              Servicio conveniente
+            </h3>
+            <p class="text-brand-text text-base opacity-80">
+              Ofrecemos grooming a domicilio en municipios del Área Metro.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: SERVICES & PRICING -->
+    <section id="servicios" class="py-24 bg-brand-cream">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <h2 class="text-4xl md:text-5xl font-heading font-semibold text-brand-dark tracking-tight mb-6">
+            Servicios para cada mascota
+          </h2>
+          <p class="text-brand-text text-xl opacity-90 leading-relaxed">
+            Desde un cuidado básico hasta una sesión más completa, tenemos
+            opciones pensadas para las necesidades de tu compañero.
+          </p>
+          <div class="md:hidden mt-6 text-brand-primary font-medium text-[15px] w-full text-center">
+            Desliza para ver más →
+          </div>
+        </div>
+
+        <!-- Pricing Grid -->
+        <div class="flex md:grid lg:grid-cols-3 gap-4 md:gap-8 items-stretch md:items-start overflow-x-auto md:overflow-visible snap-x snap-mandatory hide-scrollbar scroll-smooth pt-4 pb-8 px-6 -mx-6 md:p-0 md:mx-0">
+          <!-- Card 1: Básico -->
+          <div class="bg-white rounded-[2rem] p-8 border border-brand-dark/10 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden shrink-0 w-[86%] max-w-[340px] md:max-w-none md:w-auto snap-center md:snap-align-none flex flex-col md:block h-full md:h-auto">
+            <div class="flex items-center gap-4 mb-6">
+              <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-brand-lightTurq">
+                <img src="https://images.unsplash.com/photo-1544568100-847a948585b9?auto=format&amp;fit=crop&amp;w=200&amp;q=80" alt="Perro en baño" class="w-full h-full object-cover">
+              </div>
+              <div>
+                <h3 class="font-heading font-semibold text-2xl text-brand-dark tracking-tight leading-none">
+                  Grooming básico
+                </h3>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <span class="text-brand-text opacity-70 text-base">Desde</span>
+              <div class="text-4xl font-heading font-semibold text-brand-primary tracking-tight mt-1">
+                $40
+              </div>
+            </div>
+
+            <ul class="space-y-4 mb-8">
+              <li class="flex items-start gap-3">
+                <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-primary shrink-0" stroke-width="1.5"></i>
+                <span class="text-brand-text text-base">Baño</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-primary shrink-0" stroke-width="1.5"></i>
+                <span class="text-brand-text text-base">Secado</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-primary shrink-0" stroke-width="1.5"></i>
+                <span class="text-brand-text text-base">Corte de uñas</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-primary shrink-0" stroke-width="1.5"></i>
+                <span class="text-brand-text text-base">Limpieza de oídos</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-primary shrink-0" stroke-width="1.5"></i>
+                <span class="text-brand-text text-base">
+                  Atención personalizada
+                </span>
+              </li>
+            </ul>
+
+            <a href="https://wa.me/17874454897?text=Hola%2C%20vi%20el%20servicio%20de%20Grooming%20B%C3%A1sico%20en%20la%20p%C3%A1gina%20de%20Marcando%20Huellas%20Grooming.%20Me%20gustar%C3%ADa%20conocer%20la%20disponibilidad%20y%20el%20precio%20para%20mi%20mascota." target="_blank" class="block w-full text-center bg-brand-lightTurq text-brand-dark font-medium py-4 rounded-xl hover:bg-brand-primary hover:text-white transition-colors text-base mt-auto md:mt-0" rel="noopener noreferrer">
+              Reservar básico
+            </a>
+          </div>
+
+          <!-- Card 2: Avanzado (Highlighted) -->
+          <div class="bg-white rounded-[2rem] p-8 border-2 border-brand-primary shadow-xl hover:-translate-y-2 transition-transform relative lg:-mt-4 shrink-0 w-[86%] max-w-[340px] md:max-w-none md:w-auto snap-center md:snap-align-none flex flex-col md:block h-full md:h-auto">
+            <div class="absolute top-0 right-0 bg-brand-primary text-white text-xs font-semibold px-4 py-1 rounded-bl-xl rounded-tr-xl uppercase tracking-wider">
+              Recomendado
+            </div>
+
+            <div class="flex items-center gap-4 mb-6">
+              <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-brand-yellow">
+                <img src="https://images.unsplash.com/photo-1596492784531-6e6eb5ea9993?auto=format&amp;fit=crop&amp;w=200&amp;q=80" alt="Perro peinado" class="w-full h-full object-cover">
+              </div>
+              <div>
+                <h3 class="font-heading font-semibold text-2xl text-brand-dark tracking-tight leading-none">
+                  Grooming avanzado
+                </h3>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <span class="text-brand-text opacity-70 text-base">Precio</span>
+              <div class="text-3xl sm:text-4xl font-heading font-semibold text-brand-primary tracking-tight mt-1 leading-none">
+                Según tamaño
+              </div>
+            </div>
+
+            <ul class="space-y-4 mb-8">
+              <li class="flex items-start gap-3">
+                <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-primary shrink-0" stroke-width="1.5"></i>
+                <span class="text-brand-text text-base">Baño y Secado</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-primary shrink-0" stroke-width="1.5"></i>
+                <span class="text-brand-text text-base">Corte de uñas</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-primary shrink-0" stroke-width="1.5"></i>
+                <span class="text-brand-text text-base">Limpieza de oídos</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-primary shrink-0" stroke-width="1.5"></i>
+                <span class="text-brand-text text-base font-medium">
+                  Limpieza del área genital
+                </span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-primary shrink-0" stroke-width="1.5"></i>
+                <span class="text-brand-text text-base font-medium">
+                  Recorte de almohadillas
+                </span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="check-circle-2" class="w-6 h-6 text-brand-primary shrink-0" stroke-width="1.5"></i>
+                <span class="text-brand-text text-base">
+                  Atención personalizada
+                </span>
+              </li>
+            </ul>
+
+            <a href="https://wa.me/17874454897?text=Hola%2C%20vi%20el%20servicio%20de%20Grooming%20Avanzado%20en%20la%20p%C3%A1gina%20de%20Marcando%20Huellas%20Grooming.%20Me%20gustar%C3%ADa%20conocer%20la%20disponibilidad%20y%20el%20precio%20para%20mi%20mascota." target="_blank" class="block w-full text-center bg-brand-primary text-white font-medium py-4 rounded-xl hover:bg-brand-dark transition-colors shadow-md text-base mt-auto md:mt-0" rel="noopener noreferrer">
+              Reservar avanzado
+            </a>
+          </div>
+
+          <!-- Card 3: Extras -->
+          <div class="bg-white rounded-[2rem] p-8 border border-brand-dark/10 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden shrink-0 w-[86%] max-w-[340px] md:max-w-none md:w-auto snap-center md:snap-align-none flex flex-col md:block h-full md:h-auto">
+            <div class="flex items-center gap-4 mb-6">
+              <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-brand-lightGray">
+                <img src="https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&amp;fit=crop&amp;w=200&amp;q=80" alt="Perro feliz" class="w-full h-full object-cover">
+              </div>
+              <div>
+                <h3 class="font-heading font-semibold text-2xl text-brand-dark tracking-tight leading-none">
+                  Adicionales
+                </h3>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <span class="text-brand-text opacity-70 text-base">Desde</span>
+              <div class="text-4xl font-heading font-semibold text-brand-primary tracking-tight mt-1">
+                $15
+              </div>
+            </div>
+
+            <ul class="space-y-4 mb-8">
+              <li class="flex items-start gap-3">
+                <i data-lucide="plus" class="w-6 h-6 text-brand-yellow shrink-0" stroke-width="1.5"></i>
+                <span class="text-brand-text text-base">
+                  Desenredo:
+                  <span class="font-medium">$15</span>
+                </span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="plus" class="w-6 h-6 text-brand-yellow shrink-0" stroke-width="1.5"></i>
+                <span class="text-brand-text text-base">
+                  Remoción de pulgas y garrapatas:
+                  <span class="font-medium">$20</span>
+                </span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="plus" class="w-6 h-6 text-brand-yellow shrink-0" stroke-width="1.5"></i>
+                <span class="text-brand-text text-base opacity-80">
+                  Otros servicios disponibles con cargo extra
+                </span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="plus" class="w-6 h-6 text-brand-yellow shrink-0" stroke-width="1.5"></i>
+                <span class="text-brand-text text-base opacity-80">
+                  Evaluación según condición del pelaje
+                </span>
+              </li>
+            </ul>
+
+            <a href="https://wa.me/17874454897?text=Hola%2C%20vi%20los%20servicios%20adicionales%20de%20Marcando%20Huellas%20Grooming.%20Me%20interesa%20consultar%20sobre%20desenredo%2C%20remoci%C3%B3n%20de%20pulgas%20y%20garrapatas%20u%20otro%20servicio%20adicional." target="_blank" class="block w-full text-center bg-brand-lightGray text-brand-dark font-medium py-4 rounded-xl hover:bg-brand-dark/10 transition-colors text-base mt-auto md:mt-0" rel="noopener noreferrer">
+              Consultar extras
+            </a>
+          </div>
+        </div>
+
+        <!-- Pricing Info Strip -->
+        <div class="mt-16 bg-white rounded-3xl p-6 md:p-8 border border-brand-dark/10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
+          <div class="flex flex-wrap justify-center md:justify-start gap-4">
+            <span class="bg-brand-lightTurq text-brand-dark font-medium px-4 py-2 rounded-lg text-sm border border-brand-primary/20">
+              Perro pequeño desde $40
+            </span>
+            <span class="bg-brand-lightTurq text-brand-dark font-medium px-4 py-2 rounded-lg text-sm border border-brand-primary/20">
+              Perro mediano desde $60
+            </span>
+            <span class="bg-brand-lightTurq text-brand-dark font-medium px-4 py-2 rounded-lg text-sm border border-brand-primary/20">
+              Perro grande desde $150
+            </span>
+          </div>
+          <div class="flex items-start gap-3 max-w-sm text-sm text-brand-text opacity-80">
+            <i data-lucide="info" class="w-5 h-5 shrink-0 text-brand-primary" stroke-width="1.5"></i>
+            <p class="leading-snug">
+              El precio final puede variar según el tamaño, raza, condición del
+              pelaje, comportamiento y servicios adicionales requeridos.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: GALLERY -->
+    <section id="galeria" class="py-24 bg-white overflow-hidden">
+      <div class="max-w-7xl mx-auto px-6 mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div class="max-w-2xl">
+          <h2 class="text-4xl md:text-5xl font-heading font-semibold text-brand-dark tracking-tight mb-4">
+            Sonrisas, estilos y huellas felices
+          </h2>
+          <p class="text-brand-text text-xl opacity-90 leading-relaxed">
+            Conoce algunos de nuestros trabajos y las transformaciones que dejan
+            a cada mascota limpia, cómoda y lista para brillar.
+          </p>
+        </div>
+        <div class="inline-flex items-center justify-center text-brand-primary font-medium text-base shrink-0 bg-brand-lightTurq px-6 py-2 rounded-full border border-brand-primary/20 self-center md:self-auto">
+          Desliza para ver más
+        </div>
+      </div>
+
+      <!-- Horizontal Scroll Container -->
+      <div class="pl-6 md:pl-[max(1.5rem,calc((100vw-80rem)/2))] flex gap-6 overflow-x-auto snap-x hide-scrollbar pb-8 active:cursor-grabbing" id="gallery-container">
+        <!-- Gallery Item 1 -->
+        <div class="snap-center shrink-0 w-[280px] md:w-[400px]">
+          <div class="aspect-square md:aspect-[4/3] rounded-3xl overflow-hidden border border-brand-dark/10 shadow-sm group">
+            <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/bc69a512-2b92-49b9-a5f5-a2598bb61714_1600w.jpg" alt="Perro feliz" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          </div>
+        </div>
+        <!-- Gallery Item 2 -->
+        <div class="snap-center shrink-0 w-[280px] md:w-[400px]">
+          <div class="aspect-square md:aspect-[4/3] rounded-3xl overflow-hidden border border-brand-dark/10 shadow-sm group">
+            <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/9877e650-4bab-4323-9673-5a5ae3cebcd6_1600w.jpg" alt="Grooming dog" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          </div>
+        </div>
+        <!-- Gallery Item 3 -->
+        <div class="snap-center shrink-0 w-[280px] md:w-[400px]">
+          <div class="aspect-square md:aspect-[4/3] rounded-3xl overflow-hidden border border-brand-dark/10 shadow-sm group">
+            <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/0f27a976-a9cd-4cec-9d0e-acff1994336f_1600w.jpg" alt="Dog after groom" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          </div>
+        </div>
+        <!-- Gallery Item 4 -->
+        <div class="snap-center shrink-0 w-[280px] md:w-[400px]">
+          <div class="aspect-square md:aspect-[4/3] rounded-3xl overflow-hidden border border-brand-dark/10 shadow-sm group">
+            <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/2bca0b22-ad62-4911-ae39-ba11f65cbd0d_1600w.jpg" alt="Clean dog" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: TESTIMONIALS (Empty State) -->
+    <section class="py-24 bg-brand-lightTurq bg-paw-pattern relative border-y border-brand-primary/10">
+      <div class="max-w-4xl mx-auto px-6 text-center">
+        <h2 class="text-4xl md:text-5xl font-heading font-semibold text-brand-dark tracking-tight mb-12">
+          Lo que dicen nuestros clientes
+        </h2>
+
+        <div class="bg-white p-10 md:p-16 rounded-[3rem] rounded-bl-none border border-brand-dark/10 shadow-sm relative inline-block max-w-2xl mx-auto">
+          <!-- Decorative Quotes -->
+          <i data-lucide="quote" class="absolute top-6 left-6 w-10 h-10 text-brand-yellow/30" stroke-width="1.5"></i>
+
+          <i data-lucide="messages-square" class="w-16 h-16 text-brand-primary/40 mx-auto mb-6" stroke-width="1"></i>
+          <p class="text-brand-text text-xl md:text-2xl font-medium opacity-80 leading-relaxed font-heading tracking-tight">
+            "Próximamente compartiremos experiencias de clientes y sus
+            mascotas."
+          </p>
+          <div class="mt-8 flex justify-center gap-1">
+            <i data-lucide="star" class="w-5 h-5 text-brand-lightGray fill-brand-lightGray" stroke-width="1"></i>
+            <i data-lucide="star" class="w-5 h-5 text-brand-lightGray fill-brand-lightGray" stroke-width="1"></i>
+            <i data-lucide="star" class="w-5 h-5 text-brand-lightGray fill-brand-lightGray" stroke-width="1"></i>
+            <i data-lucide="star" class="w-5 h-5 text-brand-lightGray fill-brand-lightGray" stroke-width="1"></i>
+            <i data-lucide="star" class="w-5 h-5 text-brand-lightGray fill-brand-lightGray" stroke-width="1"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: FAQ -->
+    <section class="py-24 bg-brand-cream" id="preguntas">
+      <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-16 items-start">
+        <!-- Left Info -->
+        <div class="lg:col-span-4 lg:sticky top-32">
+          <h2 class="text-4xl md:text-5xl font-heading font-semibold text-brand-dark tracking-tight mb-6 leading-tight">
+            Preguntas frecuentes
+          </h2>
+          <p class="text-brand-text text-xl opacity-90 leading-relaxed mb-10">
+            Encuentra respuestas sobre reservaciones, servicios, precios y el
+            cuidado de tu mascota.
+          </p>
+
+          <!-- Illustration/Image -->
+          <div class="hidden lg:block w-full max-w-[280px] bg-brand-lightTurq rounded-[3rem] p-6 border border-brand-primary/20 shadow-inner">
+            <img src="https://images.unsplash.com/photo-1544568100-847a948585b9?auto=format&amp;fit=crop&amp;w=400&amp;q=80" alt="Perro curioso" class="w-full h-auto rounded-2xl mix-blend-multiply opacity-80">
+          </div>
+        </div>
+
+        <!-- Right Accordion -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="bg-white rounded-2xl border border-brand-dark/10 p-6 md:p-8 shadow-sm">
+            <h3 class="font-heading font-semibold text-xl text-brand-dark tracking-tight mb-3">
+              ¿Cómo puedo reservar una cita?
+            </h3>
+            <p class="text-brand-text text-base opacity-80 leading-relaxed">
+              Puedes reservar por WhatsApp o llamando al 787-445-4897. La
+              disponibilidad será confirmada manualmente.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-brand-dark/10 p-6 md:p-8 shadow-sm">
+            <h3 class="font-heading font-semibold text-xl text-brand-dark tracking-tight mb-3">
+              ¿El servicio es a domicilio?
+            </h3>
+            <p class="text-brand-text text-base opacity-80 leading-relaxed">
+              Sí. Marcando Huellas Grooming ofrece servicio de grooming a
+              domicilio en diferentes municipios del Área Metro.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-brand-dark/10 p-6 md:p-8 shadow-sm">
+            <h3 class="font-heading font-semibold text-xl text-brand-dark tracking-tight mb-3">
+              ¿Qué áreas atienden?
+            </h3>
+            <p class="text-brand-text text-base opacity-80 leading-relaxed">
+              Atendemos San Juan, Carolina, Trujillo Alto, Hato Rey, Canóvanas,
+              Guaynabo y Bayamón.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-brand-dark/10 p-6 md:p-8 shadow-sm">
+            <h3 class="font-heading font-semibold text-xl text-brand-dark tracking-tight mb-3">
+              ¿Cuánto cuesta el servicio?
+            </h3>
+            <p class="text-brand-text text-base opacity-80 leading-relaxed">
+              Los precios comienzan en $40 para perros pequeños, $60 para perros
+              medianos y $150 para perros grandes. El precio final puede variar
+              según el tamaño, la raza, la condición del pelaje y los servicios
+              adicionales.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-brand-dark/10 p-6 md:p-8 shadow-sm">
+            <h3 class="font-heading font-semibold text-xl text-brand-dark tracking-tight mb-3">
+              ¿Qué incluye el Grooming Básico?
+            </h3>
+            <p class="text-brand-text text-base opacity-80 leading-relaxed">
+              Incluye baño, secado, corte de uñas y limpieza de oídos.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-brand-dark/10 p-6 md:p-8 shadow-sm">
+            <h3 class="font-heading font-semibold text-xl text-brand-dark tracking-tight mb-3">
+              ¿Qué incluye el Grooming Avanzado?
+            </h3>
+            <p class="text-brand-text text-base opacity-80 leading-relaxed">
+              Incluye baño, secado, corte de uñas, limpieza de oídos, limpieza
+              del área genital y recorte de almohadillas.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-brand-dark/10 p-6 md:p-8 shadow-sm">
+            <h3 class="font-heading font-semibold text-xl text-brand-dark tracking-tight mb-3">
+              ¿Trabajan con mascotas nerviosas?
+            </h3>
+            <p class="text-brand-text text-base opacity-80 leading-relaxed">
+              Sí. Trabajamos con paciencia y cuidado para crear una experiencia
+              lo más cómoda y tranquila posible.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-brand-dark/10 p-6 md:p-8 shadow-sm">
+            <h3 class="font-heading font-semibold text-xl text-brand-dark tracking-tight mb-3">
+              ¿Cuál es el horario de servicio?
+            </h3>
+            <p class="text-brand-text text-base opacity-80 leading-relaxed">
+              Nuestro horario es de lunes a viernes, de 9:00 a. m. a 5:00 p. m.,
+              mediante reservación.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 8: CONTACT & SERVICE AREA -->
+    <section id="contacto" class="py-24 bg-white">
+      <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-stretch">
+        <!-- Left Side: Contact Cards -->
+        <div class="flex flex-col justify-center">
+          <div class="mb-10">
+            <h2 class="text-4xl md:text-5xl font-heading font-semibold text-brand-dark tracking-tight mb-4">
+              Comunícate con nosotros
+            </h2>
+            <p class="text-brand-text text-xl opacity-90 leading-relaxed">
+              ¿Tienes preguntas o deseas reservar? Estamos listos para ayudarte.
+            </p>
+          </div>
+
+          <div class="space-y-4">
+            <!-- WhatsApp Card -->
+            <div class="bg-brand-lightTurq rounded-3xl p-6 md:p-8 flex items-center justify-between gap-4 group">
+              <div class="flex items-center gap-4">
+                <div class="w-14 h-14 bg-white rounded-full flex items-center justify-center text-brand-primary shrink-0 shadow-sm group-hover:scale-110 transition-transform">
+                  <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zM223.9 413.4c-33.2 0-65.8-8.9-94-25.7l-6.7-4-69.8 18.3L72 334.3l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.2-186.6 184.2zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-2.6-4.5.3-6.9 3-9.6 2.4-2.4 5.5-6.5 8.3-9.7 2.7-3.2 3.7-5.6 5.5-9.3 1.9-3.7.9-6.9-.4-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"></path>
+                  </svg>
+                </div>
+                <div class="">
+                  <h3 class="font-heading font-semibold text-xl text-brand-dark tracking-tight leading-none mb-1">
+                    Reserva por WhatsApp
+                  </h3>
+                  <p class="text-brand-text text-sm opacity-80">
+                    Selecciona tu servicio y confirma disponibilidad.
+                  </p>
+                </div>
+              </div>
+              <a href="https://wa.me/17874454897?text=Hola%2C%20visit%C3%A9%20la%20p%C3%A1gina%20de%20Marcando%20Huellas%20Grooming%20y%20quisiera%20informaci%C3%B3n%20para%20reservar%20una%20cita.%20Mi%20mascota%20es%20un%28a%29%20____%20de%20tama%C3%B1o%20____." target="_blank" class="hidden sm:inline-block bg-brand-primary text-white font-medium px-6 py-2.5 rounded-full text-sm hover:bg-brand-dark transition-colors shrink-0" rel="noopener noreferrer">
+                Reservar cita
+              </a>
+            </div>
+            <!-- Mobile only button for WhatsApp to keep layout clean -->
+            <a href="https://wa.me/17874454897?text=Hola%2C%20visit%C3%A9%20la%20p%C3%A1gina%20de%20Marcando%20Huellas%20Grooming%20y%20quisiera%20informaci%C3%B3n%20para%20reservar%20una%20cita.%20Mi%20mascota%20es%20un%28a%29%20____%20de%20tama%C3%B1o%20____." target="_blank" class="sm:hidden block w-full text-center bg-brand-primary text-white font-medium py-3 rounded-xl hover:bg-brand-dark transition-colors text-base mt-2" rel="noopener noreferrer">
+              Reservar cita
+            </a>
+
+            <!-- Phone Card -->
+            <a href="tel:+17874454897" class="block bg-brand-cream border border-brand-dark/10 rounded-3xl p-6 flex items-center gap-4 hover:border-brand-primary transition-colors group">
+              <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-brand-dark border border-brand-dark/5 shrink-0 group-hover:text-brand-primary transition-colors">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M164.9 24.6c-7.7-18.6-28-28.5-47.4-23.2l-88 24C12.1 30.2 0 46 0 64C0 311.4 200.6 512 448 512c18 0 33.8-12.1 38.6-29.5l24-88c5.3-19.4-4.6-39.7-23.2-47.4l-96-40c-16.3-6.8-35.2-2.1-46.3 11.6L304.7 368C234.3 334.7 177.3 277.7 144 207.3L193.3 167c13.7-11.2 18.4-30 11.6-46.3l-40-96z"></path>
+                </svg>
+              </div>
+              <div class="">
+                <h3 class="font-heading font-semibold text-lg text-brand-dark tracking-tight leading-none mb-1">
+                  Llama o escribe
+                </h3>
+                <p class="text-brand-text font-medium">787-445-4897</p>
+              </div>
+            </a>
+
+            <!-- Email Card -->
+            <a href="mailto:marcandohuellasgrooming@gmail.com" class="block bg-brand-cream border border-brand-dark/10 rounded-3xl p-6 flex items-center gap-4 hover:border-brand-primary transition-colors group">
+              <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-brand-dark border border-brand-dark/5 shrink-0 group-hover:text-brand-primary transition-colors">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48H48zM0 176V384c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V176L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z" class=""></path>
+                </svg>
+              </div>
+              <div class="">
+                <h3 class="font-heading font-semibold text-lg text-brand-dark tracking-tight leading-none mb-1">
+                  Correo electrónico
+                </h3>
+                <p class="text-brand-text text-sm sm:text-base break-all">
+                  marcandohuellasgrooming@gmail.com
+                </p>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Side: Service Area Panel -->
+        <div class="bg-brand-primary rounded-[3rem] p-8 md:p-12 relative overflow-hidden flex flex-col justify-center text-white shadow-xl min-h-[400px]">
+          <!-- Background decor -->
+          <i data-lucide="paw-print" class="absolute -top-10 -right-10 w-40 h-40 text-white/10 rotate-12" stroke-width="1.5"></i>
+          <i data-lucide="map" class="absolute bottom-10 left-10 w-24 h-24 text-brand-dark/10 -rotate-12" stroke-width="1.5"></i>
+
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm text-white px-4 py-1.5 rounded-full mb-6 border border-white/30">
+              <i data-lucide="map-pin" class="w-4 h-4" stroke-width="1.5"></i>
+              <span class="text-sm font-medium">Grooming a domicilio</span>
+            </div>
+
+            <h3 class="text-4xl font-heading font-semibold tracking-tight mb-4">
+              Área de servicio
+            </h3>
+            <p class="text-white/90 text-lg mb-8 font-medium">
+              Servicio de grooming a domicilio en el Área Metro.
+            </p>
+
+            <div class="flex flex-wrap gap-3">
+              <span class="bg-brand-dark/20 backdrop-blur-sm border border-white/20 px-4 py-2 rounded-xl text-base font-medium">
+                San Juan
+              </span>
+              <span class="bg-brand-dark/20 backdrop-blur-sm border border-white/20 px-4 py-2 rounded-xl text-base font-medium">
+                Carolina
+              </span>
+              <span class="bg-brand-dark/20 backdrop-blur-sm border border-white/20 px-4 py-2 rounded-xl text-base font-medium">
+                Trujillo Alto
+              </span>
+              <span class="bg-brand-dark/20 backdrop-blur-sm border border-white/20 px-4 py-2 rounded-xl text-base font-medium">
+                Hato Rey
+              </span>
+              <span class="bg-brand-dark/20 backdrop-blur-sm border border-white/20 px-4 py-2 rounded-xl text-base font-medium">
+                Canóvanas
+              </span>
+              <span class="bg-brand-dark/20 backdrop-blur-sm border border-white/20 px-4 py-2 rounded-xl text-base font-medium">
+                Guaynabo
+              </span>
+              <span class="bg-brand-dark/20 backdrop-blur-sm border border-white/20 px-4 py-2 rounded-xl text-base font-medium">
+                Bayamón
+              </span>
+            </div>
+          </div>
+
+          <!-- Dogs overlapping top edge (visual abstraction) -->
+          <div class="absolute -top-16 left-1/2 transform -translate-x-1/2 w-[120%] flex justify-center gap-4 opacity-50 pointer-events-none mix-blend-overlay">
+            <i data-lucide="dog" class="w-32 h-32" stroke-width="1"></i>
+            <i data-lucide="dog" class="w-32 h-32" stroke-width="1"></i>
+            <i data-lucide="dog" class="w-32 h-32" stroke-width="1"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="relative bg-brand-lightTurq pt-48 md:pt-32 pb-12 overflow-hidden mt-24">
+      <!-- Bubble Top Border -->
+      <div class="absolute top-0 left-0 w-full overflow-hidden leading-none z-10 -translate-y-[99%]">
+        <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none" class="w-full h-[80px] md:h-[120px] fill-brand-lightTurq">
+          <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z"></path>
+        </svg>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-6 relative z-20">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 mb-16">
+          <!-- Brand Col -->
+          <div class="lg:col-span-4 flex flex-col items-center md:items-start text-center md:text-left w-full">
+            <a href="#inicio" class="flex justify-center md:justify-start mb-4 w-full">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/09f686d6-28a6-4299-ba84-af19d796cc21_800w.png" alt="Marcando Huellas Grooming" class="w-[210px] md:w-[240px] h-auto object-contain">
+            </a>
+            <p class="text-brand-text opacity-80 text-base font-medium mb-6 italic text-center md:text-left w-full">
+              "Porque cada huella merece brillar"
+            </p>
+            <div class="flex gap-3 justify-center md:justify-start w-full">
+              <a href="https://www.instagram.com/marcando_huellasgroomingpr/" target="_blank" class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-brand-dark hover:text-brand-primary hover:-translate-y-1 transition-all shadow-sm" rel="noopener noreferrer">
+                <svg class="w-5 h-5 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+                  <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z" class=""></path>
+                </svg>
+              </a>
+              <a href="#" target="_blank" class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-brand-dark hover:text-brand-primary hover:-translate-y-1 transition-all shadow-sm" rel="noopener noreferrer">
+                <svg class="w-4 h-4 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512">
+                  <path d="M279.14 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06h40.42V6.26S260.43 0 225.36 0c-73.22 0-121.08 44.38-121.08 124.72v70.62H22.89V288h81.39v224h100.17V288z"></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Contact Col -->
+          <div class="lg:col-span-4 flex flex-col items-center md:items-start text-center md:text-left w-full">
+            <h4 class="text-brand-dark text-lg font-semibold tracking-tight font-heading mb-4 md:translate-x-6 text-center md:text-left w-full">
+              Contacto
+            </h4>
+            <ul class="space-y-3 flex flex-col items-center md:items-start w-full">
+              <li class="">
+                <a href="tel:+17874454897" class="text-brand-text opacity-80 hover:text-brand-primary hover:opacity-100 transition-colors text-base flex flex-col md:flex-row items-center md:items-start justify-center md:justify-start gap-1 md:gap-2 w-full text-center md:text-left">
+                  <i data-lucide="phone" class="w-4 h-4" stroke-width="1.5"></i>
+                  787-445-4897
+                </a>
+              </li>
+              <li class="">
+                <a href="mailto:marcandohuellasgrooming@gmail.com" class="text-brand-text opacity-80 hover:text-brand-primary hover:opacity-100 transition-colors text-base flex flex-col md:flex-row items-center md:items-start justify-center md:justify-start gap-1 md:gap-2 w-full text-center md:text-left">
+                  <i data-lucide="mail" class="w-4 h-4 shrink-0 mt-1" stroke-width="1.5"></i>
+                  <span class="break-words text-center md:text-left max-w-[250px] md:max-w-none mx-auto md:mx-0 w-full">
+                    marcandohuellasgrooming@gmail.com
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Hours Col -->
+          <div class="lg:col-span-2 flex flex-col items-center md:items-start text-center md:text-left w-full">
+            <h4 class="text-brand-dark text-lg font-semibold tracking-tight font-heading mb-4 md:translate-x-6 text-center md:text-left w-full">
+              Horario
+            </h4>
+            <ul class="space-y-3 flex flex-col items-center md:items-start w-full">
+              <li class="text-brand-text opacity-80 text-base flex flex-col md:flex-row items-center md:items-start justify-center md:justify-start gap-1 md:gap-2 w-full text-center md:text-left">
+                <i data-lucide="clock" class="w-4 h-4 mt-1 shrink-0" stroke-width="1.5"></i>
+                <div class="text-center md:text-left w-full">
+                  <p class="font-medium text-brand-dark">Lunes a viernes</p>
+                  <p class="">9:00 a. m. – 5:00 p. m.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Links Col -->
+          <div class="lg:col-span-2 flex flex-col items-center md:items-start text-center md:text-left w-full">
+            <h4 class="font-heading font-semibold text-lg text-brand-dark tracking-tight mb-4 text-center md:text-left w-full">
+              Navegación
+            </h4>
+            <ul class="space-y-2 flex flex-col items-center md:items-start w-full">
+              <li class="">
+                <a href="#inicio" class="text-brand-text opacity-80 hover:text-brand-primary hover:opacity-100 transition-colors text-base">
+                  Inicio
+                </a>
+              </li>
+              <li class="">
+                <a href="#nosotros" class="text-brand-text opacity-80 hover:text-brand-primary hover:opacity-100 transition-colors text-base">
+                  Nosotros
+                </a>
+              </li>
+              <li class="">
+                <a href="#servicios" class="text-brand-text opacity-80 hover:text-brand-primary hover:opacity-100 transition-colors text-base">
+                  Servicios y Precios
+                </a>
+              </li>
+              <li class="">
+                <a href="/gallery" class="text-brand-text opacity-80 hover:text-brand-primary hover:opacity-100 transition-colors text-base">
+                  Galería
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Bottom Footer -->
+        <div class="pt-8 border-t border-brand-dark/10 flex flex-col md:flex-row items-center justify-center md:justify-between gap-4 text-center md:text-left w-full">
+          <p class="text-brand-text opacity-60 text-sm w-full md:w-auto text-center md:text-left">
+            © 2026 Marcando Huellas Grooming. Todos los derechos reservados.
+          </p>
+          <p class="text-brand-text opacity-40 text-xs w-full md:w-auto text-center md:text-left">
+            Sitio web desarrollado por SC Web Studios
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Javascript for Interactivity -->
+    <script>
+            // Initialize Lucide Icons
+      if (
+      window.lucide &&
+      typeof window.lucide.createIcons === 'function'
+      ) {
+      window.lucide.createIcons();
+      }
+
+            // Navbar Scroll Effect
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('bg-white', 'shadow-md', 'py-3');
+                    navbar.classList.remove('bg-brand-cream/90', 'shadow-sm', 'py-4');
+                } else {
+                    navbar.classList.add('bg-brand-cream/90', 'shadow-sm', 'py-4');
+                    navbar.classList.remove('bg-white', 'shadow-md', 'py-3');
+                }
+            });
+
+            // Mobile Menu Toggle
+            const menuBtn = document.getElementById('menu-btn');
+            const mobileMenuWrapper = document.getElementById('mobile-menu-wrapper');
+            const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
+            const mobileMenuPanel = document.getElementById('mobile-menu-panel');
+            const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+            let isMenuOpen = false;
+
+            function openMenu() {
+                isMenuOpen = true;
+                menuBtn.classList.add('open');
+                menuBtn.setAttribute('aria-expanded', 'true');
+
+                mobileMenuWrapper.classList.remove('pointer-events-none');
+                mobileMenuOverlay.classList.remove('opacity-0');
+                mobileMenuOverlay.classList.add('opacity-100');
+
+                mobileMenuPanel.classList.remove('translate-x-full');
+                mobileMenuPanel.classList.add('translate-x-0');
+
+                document.documentElement.style.overflow = 'hidden';
+                document.body.style.overflow = 'hidden';
+
+                setTimeout(() => {
+                    if (mobileNavLinks.length) mobileNavLinks[0].focus();
+                }, 300);
+            }
+
+            function closeMenu() {
+                isMenuOpen = false;
+                menuBtn.classList.remove('open');
+                menuBtn.setAttribute('aria-expanded', 'false');
+
+                mobileMenuOverlay.classList.remove('opacity-100');
+                mobileMenuOverlay.classList.add('opacity-0');
+
+                mobileMenuPanel.classList.remove('translate-x-0');
+                mobileMenuPanel.classList.add('translate-x-full');
+
+                setTimeout(() => {
+                    mobileMenuWrapper.classList.add('pointer-events-none');
+                }, 300);
+
+                document.documentElement.style.overflow = '';
+                document.body.style.overflow = '';
+                menuBtn.focus();
+            }
+
+            if(menuBtn) {
+                menuBtn.addEventListener('click', () => {
+                    if (isMenuOpen) closeMenu();
+                    else openMenu();
+                });
+            }
+
+            if(mobileMenuOverlay) {
+                mobileMenuOverlay.addEventListener('click', closeMenu);
+            }
+
+            mobileNavLinks.forEach(link => {
+                link.addEventListener('click', closeMenu);
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && isMenuOpen) {
+                    closeMenu();
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 767 && isMenuOpen) {
+                    closeMenu();
+                }
+            });
+
+            // Horizontal Gallery Drag to Scroll
+            const gallery = document.getElementById('gallery-container');
+            if(gallery) {
+                let isDown = false;
+                let startX;
+                let scrollLeft;
+
+                gallery.addEventListener('mousedown', (e) => {
+                    isDown = true;
+                    gallery.classList.add('cursor-grabbing');
+                    gallery.classList.remove('cursor-grab');
+                    startX = e.pageX - gallery.offsetLeft;
+                    scrollLeft = gallery.scrollLeft;
+                    gallery.classList.remove('snap-mandatory');
+                });
+
+                gallery.addEventListener('mouseleave', () => {
+                    isDown = false;
+                    gallery.classList.remove('cursor-grabbing');
+                    gallery.classList.add('cursor-grab');
+                    gallery.classList.add('snap-mandatory');
+                });
+
+                gallery.addEventListener('mouseup', () => {
+                    isDown = false;
+                    gallery.classList.remove('cursor-grabbing');
+                    gallery.classList.add('cursor-grab');
+                    gallery.classList.add('snap-mandatory');
+                });
+
+                gallery.addEventListener('mousemove', (e) => {
+                    if (!isDown) return;
+                    e.preventDefault();
+                    const x = e.pageX - gallery.offsetLeft;
+                    const walk = (x - startX) * 2;
+                    gallery.scrollLeft = scrollLeft - walk;
+                });
+            }
+    </script>
+
+    <script data-aura-video-controller="true">
+      (function () {
+        function playVideo(video) {
+          var promise = video.play();
+          if (promise && typeof promise.catch === "function") {
+            promise.catch(function () {});
+          }
+        }
+
+        function setupVideo(video) {
+          if (video.__auraVideoReady === true) return;
+          video.__auraVideoReady = true;
+          video.removeAttribute("data-aura-video-ready");
+          video.removeAttribute("data-aura-video-played");
+          video.muted = true;
+          video.playsInline = true;
+
+          var preset = video.dataset.auraVideoPreset || "loop-in-view";
+          if (preset === "hover") {
+            video.addEventListener("mouseenter", function () {
+              playVideo(video);
+            });
+            video.addEventListener("mouseleave", function () {
+              video.pause();
+              video.currentTime = 0;
+            });
+            return;
+          }
+
+          if (!("IntersectionObserver" in window)) {
+            playVideo(video);
+            return;
+          }
+
+          var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                if (preset === "play-once" && video.__auraVideoPlayed === true) {
+                  return;
+                }
+                playVideo(video);
+              } else {
+                video.pause();
+              }
+            });
+          }, { threshold: 0.35 });
+
+          if (preset === "play-once") {
+            video.addEventListener("ended", function () {
+              video.__auraVideoPlayed = true;
+            }, { once: true });
+          }
+
+          observer.observe(video);
+        }
+
+        function setupVideos() {
+          document
+            .querySelectorAll("video[data-aura-video-preset]")
+            .forEach(setupVideo);
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", setupVideos);
+        } else {
+          setupVideos();
+        }
+      })();
+    </script>
+  
+</body></html>

@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth"><head><script id="aura-preview-performance-controller">
+(function() {
+if (window.__auraPreviewPerformanceController) return;
+const nativeRequestAnimationFrame = window.requestAnimationFrame
+? window.requestAnimationFrame.bind(window)
+: function(callback) { return window.setTimeout(function() { callback(Date.now()); }, 16); };
+const nativeCancelAnimationFrame = window.cancelAnimationFrame
+? window.cancelAnimationFrame.bind(window)
+: window.clearTimeout.bind(window);
+const nativeSetInterval = window.setInterval.bind(window);
+let paused = false;
+let nextFrameId = 1;
+const frameRecords = new Map();
+const pausedFrameCallbacks = new Map();
+const style = document.createElement('style');
+style.id = 'aura-preview-performance-style';
+style.textContent = [
+'html[data-aura-preview-paused="true"] *,',
+'html[data-aura-preview-paused="true"] *::before,',
+'html[data-aura-preview-paused="true"] *::after {',
+'  animation-play-state: paused !important;',
+'  transition-duration: 0s !important;',
+'  scroll-behavior: auto !important;',
+'}'
+].join('\n');
+document.head.appendChild(style);
+window.requestAnimationFrame = function(callback) {
+const frameId = nextFrameId++;
+if (paused) {
+pausedFrameCallbacks.set(frameId, callback);
+frameRecords.set(frameId, { paused: true });
+return frameId;
+}
+const nativeFrameId = nativeRequestAnimationFrame(function(timestamp) {
+frameRecords.delete(frameId);
+callback(timestamp);
+});
+frameRecords.set(frameId, { nativeFrameId: nativeFrameId });
+return frameId;
+};
+window.cancelAnimationFrame = function(frameId) {
+const record = frameRecords.get(frameId);
+pausedFrameCallbacks.delete(frameId);
+if (record && typeof record.nativeFrameId !== 'undefined') {
+nativeCancelAnimationFrame(record.nativeFrameId);
+}
+frameRecords.delete(frameId);
+};
+window.setInterval = function(callback, delay) {
+const args = Array.prototype.slice.call(arguments, 2);
+return nativeSetInterval(function() {
+if (paused) return;
+callback.apply(this, args);
+}, delay);
+};
+const flushPausedFrames = function() {
+const callbacks = Array.from(pausedFrameCallbacks.entries());
+pausedFrameCallbacks.clear();
+callbacks.forEach(function(entry) {
+const frameId = entry[0];
+const callback = entry[1];
+const nativeFrameId = nativeRequestAnimationFrame(function(timestamp) {
+frameRecords.delete(frameId);
+callback(timestamp);
+});
+frameRecords.set(frameId, { nativeFrameId: nativeFrameId });
+});
+};
+const setPaused = function(nextPaused) {
+const shouldPause = Boolean(nextPaused);
+if (paused === shouldPause) return;
+paused = shouldPause;
+document.documentElement.toggleAttribute('data-aura-preview-paused', paused);
+if (!paused) {
+flushPausedFrames();
+}
+};
+window.__auraPreviewPerformanceController = {
+setPaused: setPaused,
+get paused() {
+return paused;
+}
+};
+window.addEventListener('message', function(event) {
+if (event.source !== window.parent) return;
+if (!event.data || event.data.type !== 'aura-preview-performance-mode') return;
+setPaused(event.data.paused);
+});
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galería | Marcando Huellas Grooming</title>
+<meta name="description" content="Galería de trabajos de Marcando Huellas Grooming. Conoce nuestros resultados de grooming profesional a domicilio para mascotas en el Área Metro de Puerto Rico.">
+<link rel="icon" type="image/jpeg" href="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/1169c81b-e717-47e3-891e-2a1c8b96be43_320w.jpg">
+<link rel="apple-touch-icon" href="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/1169c81b-e717-47e3-891e-2a1c8b96be43_320w.jpg">
+<meta name="theme-color" content="#22BFA0">
+<!-- Fonts: Fredoka for playful headings, DM Sans for clean body text -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&amp;family=Fredoka:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<!-- Tailwind Configuration -->
+<script>
+tailwind.config = {
+theme: {
+extend: {
+colors: {
+brand: {
+primary: '#22BFA0', // Turquoise
+dark: '#063D37',    // Dark Green
+yellow: '#F7C928',  // Yellow
+cream: '#FFFDF7',   // Soft cream bg
+lightTurq: '#DDF8F1', // Light turquoise
+lightYellow: '#FFF1A8',
+lightGray: '#F5F5F2',
+text: '#25332F'     // Dark body text
+}
+},
+fontFamily: {
+heading: ['Fredoka', 'sans-serif'],
+sans: ['"DM Sans"', 'sans-serif'],
+},
+backgroundImage: {
+'paw-pattern': "url('data:image/svg+xml,%3Csvg width=\"40\" height=\"40\" viewBox=\"0 0 40 40\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cpath d=\"M12 20c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4zm16 0c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4zM20 12c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4zm0 20c-4.4 0-8-3.6-8-8 0-1.1.2-2.1.6-3.1 1.7 2.1 4.4 3.1 7.4 3.1s5.7-1 7.4-3.1c.4 1 .6 2 .6 3.1 0 4.4-3.6 8-8 8z\" fill=\"%2322BFA0\" fill-opacity=\"0.1\" fill-rule=\"evenodd\"/%3E%3C/svg%3E')"
+}
+}
+}
+}
+</script>
+<style>
+/* Custom Utilities to avoid using arbitrary values heavily in HTML */
+.hide-scrollbar::-webkit-scrollbar {
+display: none;
+}
+.hide-scrollbar {
+-ms-overflow-style: none;
+scrollbar-width: none;
+}
+.bubble-divider {
+position: absolute;
+bottom: -1px; /* Prevent sub-pixel gaps */
+left: 0;
+width: 100%;
+overflow: hidden;
+line-height: 0;
+transform: rotate(180deg);
+}
+.bubble-divider svg {
+position: relative;
+display: block;
+width: calc(100% + 1.3px);
+height: 80px; /* Base height for SVG */
+}
+@media (min-width: 768px) {
+.bubble-divider svg {
+height: 120px;
+}
+}
+</style>
+<style>
+#menu-btn.open .menu-bar-1{transform:translateY(0) rotate(45deg);}#menu-btn.open .menu-bar-2{opacity:0;}#menu-btn.open .menu-bar-3{transform:translateY(0) rotate(-45deg);}
+</style></head>
+  <body class="font-sans text-brand-text bg-brand-cream text-lg antialiased selection:bg-brand-primary selection:text-white overflow-x-hidden">
+    <!-- Header -->
+    <header id="navbar" class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-brand-cream/90 backdrop-blur-md border-b border-brand-dark/10 shadow-sm py-4">
+      <div class="max-w-7xl mx-auto px-6 md:px-8 flex justify-between items-center">
+        <!-- Logo -->
+        <a href="index.html" class="flex items-center z-50 relative inline-block">
+          <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/09f686d6-28a6-4299-ba84-af19d796cc21_800w.png" alt="Marcando Huellas Grooming" class="w-[145px] md:w-[185px] max-h-[50px] md:max-h-[58px] object-contain h-auto">
+        </a>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden md:flex items-center gap-8">
+          <a href="index.html" class="font-semibold text-brand-dark hover:text-brand-primary transition-colors text-base">
+            Inicio
+          </a>
+          <a href="index.html#nosotros" class="font-semibold text-brand-dark hover:text-brand-primary transition-colors text-base">
+            Nosotros
+          </a>
+          <a href="index.html#servicios" class="font-semibold text-brand-dark hover:text-brand-primary transition-colors text-base">
+            Servicios
+          </a>
+          <a href="galeria.html" class="font-semibold text-brand-primary transition-colors text-base">
+            Galería
+          </a>
+          <a href="index.html#contacto" class="font-semibold text-brand-dark hover:text-brand-primary transition-colors text-base">
+            Contacto
+          </a>
+        </nav>
+
+        <!-- CTA Desktop -->
+        <div class="hidden md:block">
+          <a href="https://wa.me/17874454897?text=Hola%2C%20vi%20la%20galer%C3%ADa%20de%20Marcando%20Huellas%20Grooming%20y%20me%20gustar%C3%ADa%20reservar%20una%20cita%20para%20mi%20mascota.%20%C2%BFQu%C3%A9%20disponibilidad%20tienen%3F" target="_blank" class="bg-brand-yellow text-brand-dark font-semibold px-6 py-3 rounded-full hover:-translate-y-1 hover:shadow-lg transition-all duration-300 inline-flex items-center justify-center text-center whitespace-nowrap leading-[1.2] text-base" rel="noopener noreferrer">
+            Reserva tu cita
+          </a>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="menu-btn" type="button" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="mobile-menu-panel" class="md:hidden z-[70] relative flex flex-col justify-center items-center w-11 h-11 bg-transparent hover:bg-brand-lightTurq/50 rounded-lg transition-colors">
+          <span class="menu-bar-1 block absolute w-6 h-[2px] bg-brand-dark rounded-full transition-all duration-[250ms] ease-in-out -translate-y-2"></span>
+          <span class="menu-bar-2 block absolute w-6 h-[2px] bg-brand-dark rounded-full transition-all duration-[250ms] ease-in-out"></span>
+          <span class="menu-bar-3 block absolute w-6 h-[2px] bg-brand-dark rounded-full transition-all duration-[250ms] ease-in-out translate-y-2"></span>
+        </button>
+      </div>
+
+      <!-- Mobile Nav Menu -->
+    </header>
+    <div id="mobile-menu-wrapper" class="md:hidden fixed inset-0 z-40 pointer-events-none">
+      <div id="mobile-menu-overlay" class="absolute inset-0 bg-brand-dark/60 opacity-0 transition-opacity duration-300 ease-in-out cursor-pointer"></div>
+      <div id="mobile-menu-panel" class="absolute top-0 right-0 z-[41] h-[100dvh] w-[85%] max-w-[340px] bg-brand-cream shadow-[-8px_0_24px_rgba(6,61,55,0.20)] translate-x-full transition-transform duration-300 ease-in-out flex flex-col pt-24 pb-8 px-6 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Navegación móvil">
+        <div class="mb-6 border-b border-brand-dark/10 pb-6 shrink-0">
+          <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/09f686d6-28a6-4299-ba84-af19d796cc21_800w.png" alt="Marcando Huellas Grooming" class="w-[140px] h-auto object-contain">
+        </div>
+        <nav class="flex flex-col flex-1 shrink-0">
+          <a href="index.html" class="mobile-nav-link flex items-center min-h-[48px] text-[17px] font-semibold text-brand-dark hover:text-brand-primary border-b border-brand-dark/5 transition-colors focus:text-brand-primary focus:outline-none">
+            Inicio
+          </a>
+          <a href="index.html#nosotros" class="mobile-nav-link flex items-center min-h-[48px] text-[17px] font-semibold text-brand-dark hover:text-brand-primary border-b border-brand-dark/5 transition-colors focus:text-brand-primary focus:outline-none">
+            Nosotros
+          </a>
+          <a href="index.html#servicios" class="mobile-nav-link flex items-center min-h-[48px] text-[17px] font-semibold text-brand-dark hover:text-brand-primary border-b border-brand-dark/5 transition-colors focus:text-brand-primary focus:outline-none">
+            Servicios y Precios
+          </a>
+          <a href="/gallery" class="mobile-nav-link flex items-center min-h-[48px] text-[17px] font-semibold text-brand-primary border-b border-brand-dark/5 transition-colors focus:outline-none">
+            Galería
+          </a>
+          <a href="index.html#preguntas" class="mobile-nav-link flex items-center min-h-[48px] text-[17px] font-semibold text-brand-dark hover:text-brand-primary border-b border-brand-dark/5 transition-colors focus:text-brand-primary focus:outline-none">
+            Preguntas Frecuentes
+          </a>
+          <a href="index.html#contacto" class="mobile-nav-link flex items-center min-h-[48px] text-[17px] font-semibold text-brand-dark hover:text-brand-primary transition-colors focus:text-brand-primary focus:outline-none">
+            Contacto
+          </a>
+        </nav>
+        <div class="mt-8 flex flex-col gap-4 shrink-0">
+          <a href="tel:+17874454897" class="mobile-nav-link flex items-center justify-center min-h-[48px] w-full border-2 border-brand-dark text-brand-dark font-semibold rounded-xl text-base hover:bg-brand-dark hover:text-brand-cream transition-colors focus:outline-brand-primary">
+            Llamar Ahora
+          </a>
+          <a href="https://wa.me/17874454897?text=Hola%2C%20vi%20la%20galer%C3%ADa%20de%20Marcando%20Huellas%20Grooming%20y%20me%20gustar%C3%ADa%20reservar%20una%20cita%20para%20mi%20mascota.%20%C2%BFQu%C3%A9%20disponibilidad%20tienen%3F" target="_blank" rel="noopener noreferrer" class="mobile-nav-link flex items-center justify-center min-h-[48px] w-full bg-brand-yellow text-brand-dark font-semibold rounded-xl text-base shadow-sm hover:shadow-md transition-all focus:outline-brand-primary">
+            Reservar por WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 1: HERO -->
+    <section class="pt-40 md:pt-48 pb-20 bg-brand-cream relative z-10 overflow-hidden">
+      <div class="absolute top-24 left-10 w-12 h-12 text-brand-primary/20 -rotate-12 hidden md:block">
+        <i data-lucide="paw-print" class="w-full h-full" stroke-width="1.5"></i>
+      </div>
+      <div class="absolute bottom-10 right-20 w-16 h-16 text-brand-yellow/40 rotate-12 hidden md:block">
+        <i data-lucide="scissors" class="w-full h-full" stroke-width="1.5"></i>
+      </div>
+      <div class="max-w-4xl mx-auto px-6 text-center relative z-20">
+        <p class="text-brand-primary font-semibold tracking-wider uppercase text-sm md:text-base mb-4">
+          Nuestros trabajos
+        </p>
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-heading font-semibold text-brand-dark tracking-tight mb-6 leading-tight">
+          Cada mascota deja una huella especial
+        </h1>
+        <p class="text-brand-text text-xl max-w-2xl mx-auto opacity-90 leading-relaxed">
+          Conoce algunos de los perritos que hemos tenido el privilegio de
+          cuidar con paciencia, cariño y atención a cada detalle.
+        </p>
+      </div>
+    </section>
+
+    <section class="py-20 bg-white" id="gallery-section">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl md:text-4xl font-heading font-semibold text-brand-dark tracking-tight mb-4">
+            Nuestros clientes de cuatro patas
+          </h2>
+          <p class="text-brand-text text-lg max-w-2xl mx-auto opacity-80 leading-relaxed">
+            Explora algunos de nuestros resultados y conoce el cuidado que
+            ofrecemos en cada visita.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-center max-w-[420px] mx-auto mb-12 w-full gap-4 px-4">
+          <div class="h-[1px] bg-brand-primary/40 flex-1"></div>
+          <div class="w-1.5 h-1.5 rounded-full bg-brand-yellow shrink-0"></div>
+          <div class="w-12 h-12 rounded-full bg-brand-lightTurq border border-brand-primary/20 flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="paw-print" class="w-5 h-5 text-brand-dark" stroke-width="1.5"></i>
+          </div>
+          <div class="w-1.5 h-1.5 rounded-full bg-brand-yellow shrink-0"></div>
+          <div class="h-[1px] bg-brand-primary/40 flex-1"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8" id="gallery-grid">
+          <div class="gallery-card group cursor-pointer" tabindex="0">
+            <div class="aspect-square rounded-[2rem] overflow-hidden relative bg-brand-cream border border-brand-dark/10 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/4ffff016-50a1-45f4-9485-2ff39529047c_800w.jpg" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-55">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/4ffff016-50a1-45f4-9485-2ff39529047c_800w.jpg" alt="Grooming básico" class="gallery-main-image relative z-10 w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+              <div class="absolute inset-0 z-20 flex items-center justify-center bg-brand-dark/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <i data-lucide="zoom-in" class="w-10 h-10 text-white" stroke-width="1.5"></i>
+              </div>
+            </div>
+            <p class="mt-4 text-center font-medium text-brand-dark">
+              Grooming básico
+            </p>
+          </div>
+          <div class="gallery-card group cursor-pointer" tabindex="0">
+            <div class="aspect-square rounded-[2rem] overflow-hidden relative bg-brand-cream border border-brand-dark/10 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/370d70b2-bd50-45d4-85bf-e1c03582e145_800w.jpg" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-55">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/370d70b2-bd50-45d4-85bf-e1c03582e145_800w.jpg" alt="Grooming avanzado" class="gallery-main-image relative z-10 w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+              <div class="absolute inset-0 z-20 flex items-center justify-center bg-brand-dark/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <i data-lucide="zoom-in" class="w-10 h-10 text-white" stroke-width="1.5"></i>
+              </div>
+            </div>
+            <p class="mt-4 text-center font-medium text-brand-dark">
+              Grooming avanzado
+            </p>
+          </div>
+          <div class="gallery-card group cursor-pointer" tabindex="0">
+            <div class="aspect-square rounded-[2rem] overflow-hidden relative bg-brand-cream border border-brand-dark/10 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/15bfc401-70aa-4117-8183-20ddadb688e4_800w.png" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-55">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/15bfc401-70aa-4117-8183-20ddadb688e4_800w.png" alt="Baño y secado" class="gallery-main-image relative z-10 w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+              <div class="absolute inset-0 z-20 flex items-center justify-center bg-brand-dark/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <i data-lucide="zoom-in" class="w-10 h-10 text-white" stroke-width="1.5"></i>
+              </div>
+            </div>
+            <p class="mt-4 text-center font-medium text-brand-dark">
+              Baño y secado
+            </p>
+          </div>
+          <div class="gallery-card group cursor-pointer" tabindex="0">
+            <div class="aspect-square rounded-[2rem] overflow-hidden relative bg-brand-cream border border-brand-dark/10 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/bc69a512-2b92-49b9-a5f5-a2598bb61714_800w.jpg" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-55">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/bc69a512-2b92-49b9-a5f5-a2598bb61714_800w.jpg" alt="Cuidado del pelaje" class="gallery-main-image relative z-10 w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+              <div class="absolute inset-0 z-20 flex items-center justify-center bg-brand-dark/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <i data-lucide="zoom-in" class="w-10 h-10 text-white" stroke-width="1.5"></i>
+              </div>
+            </div>
+            <p class="mt-4 text-center font-medium text-brand-dark">
+              Cuidado del pelaje
+            </p>
+          </div>
+          <div class="gallery-card group cursor-pointer" tabindex="0">
+            <div class="aspect-square rounded-[2rem] overflow-hidden relative bg-brand-cream border border-brand-dark/10 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/b74d2bfa-10ed-4520-a62c-e68a97766043_800w.jpg" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-55">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/b74d2bfa-10ed-4520-a62c-e68a97766043_800w.jpg" alt="Antes y después" class="gallery-main-image relative z-10 w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+              <div class="absolute inset-0 z-20 flex items-center justify-center bg-brand-dark/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <i data-lucide="zoom-in" class="w-10 h-10 text-white" stroke-width="1.5"></i>
+              </div>
+            </div>
+            <p class="mt-4 text-center font-medium text-brand-dark">
+              Antes y después
+            </p>
+          </div>
+          <div class="gallery-card group cursor-pointer" tabindex="0">
+            <div class="aspect-square rounded-[2rem] overflow-hidden relative bg-brand-cream border border-brand-dark/10 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/2b4178e5-ca72-40e9-becb-d246e968a16f_800w.jpg" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-55">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/2b4178e5-ca72-40e9-becb-d246e968a16f_800w.jpg" alt="Resultado final" class="gallery-main-image relative z-10 w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+              <div class="absolute inset-0 z-20 flex items-center justify-center bg-brand-dark/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <i data-lucide="zoom-in" class="w-10 h-10 text-white" stroke-width="1.5"></i>
+              </div>
+            </div>
+            <p class="mt-4 text-center font-medium text-brand-dark">
+              Resultado final
+            </p>
+          </div>
+          <div class="gallery-card group cursor-pointer" tabindex="0">
+            <div class="aspect-square rounded-[2rem] overflow-hidden relative bg-brand-cream border border-brand-dark/10 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/e8ab8580-aac7-4dbd-994e-41cac9c2dee8_800w.jpg" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-55">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/e8ab8580-aac7-4dbd-994e-41cac9c2dee8_800w.jpg" alt="Grooming básico" class="gallery-main-image relative z-10 w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+              <div class="absolute inset-0 z-20 flex items-center justify-center bg-brand-dark/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <i data-lucide="zoom-in" class="w-10 h-10 text-white" stroke-width="1.5"></i>
+              </div>
+            </div>
+            <p class="mt-4 text-center font-medium text-brand-dark">
+              Grooming básico
+            </p>
+          </div>
+          <div class="gallery-card group cursor-pointer" tabindex="0">
+            <div class="aspect-square rounded-[2rem] overflow-hidden relative bg-brand-cream border border-brand-dark/10 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/881747bb-5233-4731-8671-3a1a58f85089_800w.png" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-55">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/881747bb-5233-4731-8671-3a1a58f85089_800w.png" alt="Grooming avanzado" class="gallery-main-image relative z-10 w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+              <div class="absolute inset-0 z-20 flex items-center justify-center bg-brand-dark/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <i data-lucide="zoom-in" class="w-10 h-10 text-white" stroke-width="1.5"></i>
+              </div>
+            </div>
+            <p class="mt-4 text-center font-medium text-brand-dark">
+              Grooming avanzado
+            </p>
+          </div>
+          <div class="gallery-card group cursor-pointer" tabindex="0">
+            <div class="aspect-square rounded-[2rem] overflow-hidden relative bg-brand-cream border border-brand-dark/10 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/acf3ce15-d1f6-4eca-82c3-519cfeb1a9d3_800w.jpg" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-55">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/acf3ce15-d1f6-4eca-82c3-519cfeb1a9d3_800w.jpg" alt="Proceso de grooming" class="gallery-main-image relative z-10 w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+              <div class="absolute inset-0 z-20 flex items-center justify-center bg-brand-dark/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <i data-lucide="zoom-in" class="w-10 h-10 text-white" stroke-width="1.5"></i>
+              </div>
+            </div>
+            <p class="mt-4 text-center font-medium text-brand-dark">
+              Proceso de grooming
+            </p>
+          </div>
+          <div class="gallery-card group cursor-pointer" tabindex="0">
+            <div class="aspect-square rounded-[2rem] overflow-hidden relative bg-brand-cream border border-brand-dark/10 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/1c43636c-8912-4e6b-9d10-b21a3a5238d8_800w.png" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-55">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/1c43636c-8912-4e6b-9d10-b21a3a5238d8_800w.png" alt="Baño y secado" class="gallery-main-image relative z-10 w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+              <div class="absolute inset-0 z-20 flex items-center justify-center bg-brand-dark/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <i data-lucide="zoom-in" class="w-10 h-10 text-white" stroke-width="1.5"></i>
+              </div>
+            </div>
+            <p class="mt-4 text-center font-medium text-brand-dark">
+              Baño y secado
+            </p>
+          </div>
+          <div class="gallery-card group cursor-pointer" tabindex="0">
+            <div class="aspect-square rounded-[2rem] overflow-hidden relative bg-brand-cream border border-brand-dark/10 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/7fb917dd-8844-4576-b7ca-a61ea066f68b_800w.jpg" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-55">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/7fb917dd-8844-4576-b7ca-a61ea066f68b_800w.jpg" alt="Grooming avanzado" class="gallery-main-image relative z-10 w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+              <div class="absolute inset-0 z-20 flex items-center justify-center bg-brand-dark/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <i data-lucide="zoom-in" class="w-10 h-10 text-white" stroke-width="1.5"></i>
+              </div>
+            </div>
+            <p class="mt-4 text-center font-medium text-brand-dark">
+              Grooming avanzado
+            </p>
+          </div>
+          <div class="gallery-card group cursor-pointer" tabindex="0">
+            <div class="aspect-square rounded-[2rem] overflow-hidden relative bg-brand-cream border border-brand-dark/10 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/522ef5e2-15d2-45ce-81f0-a614dd54def6_800w.jpg" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-55">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/522ef5e2-15d2-45ce-81f0-a614dd54def6_800w.jpg" alt="Grooming básico" class="gallery-main-image relative z-10 w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+              <div class="absolute inset-0 z-20 flex items-center justify-center bg-brand-dark/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <i data-lucide="zoom-in" class="w-10 h-10 text-white" stroke-width="1.5"></i>
+              </div>
+            </div>
+            <p class="mt-4 text-center font-medium text-brand-dark">
+              Grooming básico
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-24 bg-brand-lightTurq bg-paw-pattern relative border-y border-brand-primary/10">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center mb-16">
+          <h2 class="text-3xl md:text-4xl lg:text-5xl font-heading font-semibold text-brand-dark tracking-tight mb-4">
+            Antes y después
+          </h2>
+          <p class="text-brand-text text-lg md:text-xl max-w-2xl mx-auto opacity-80 leading-relaxed">
+            Compara algunos de nuestros trabajos y conoce el resultado final.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+          <div class="bg-white rounded-3xl p-4 md:p-5 border border-brand-dark/10 shadow-sm">
+            <div class="flex gap-2 mb-2 h-48 md:h-56">
+              <div class="flex-1 rounded-2xl overflow-hidden relative bg-brand-lightGray">
+                <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/06fb8edb-701c-4655-acb3-f1c3a787e351_800w.jpg" alt="Antes" class="w-full h-full object-cover grayscale opacity-80">
+                <span class="absolute bottom-2 left-2 bg-brand-dark/70 text-white text-xs px-2.5 py-1 rounded-lg backdrop-blur-sm font-medium">
+                  Antes
+                </span>
+              </div>
+              <div class="flex-1 rounded-2xl overflow-hidden relative border-2 border-brand-primary/40">
+                <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/ee574c29-bd49-4586-a043-4131395beee1_800w.jpg" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-55">
+                <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/ee574c29-bd49-4586-a043-4131395beee1_800w.jpg" alt="Después" class="relative z-10 w-full h-full object-contain" loading="lazy" decoding="async">
+                <span class="absolute bottom-2 right-2 bg-brand-primary text-white text-xs px-2.5 py-1 rounded-lg shadow-sm font-medium z-30">
+                  Después
+                </span>
+              </div>
+            </div>
+          </div>
+          <div class="bg-white rounded-3xl p-4 md:p-5 border border-brand-dark/10 shadow-sm">
+            <div class="flex gap-2 mb-2 h-48 md:h-56">
+              <div class="flex-1 rounded-2xl overflow-hidden relative bg-brand-lightGray">
+                <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/48f6b099-0d8e-48d6-af2b-1357e50cc02d_800w.jpg" alt="Antes" class="w-full h-full object-cover grayscale opacity-80">
+                <span class="absolute bottom-2 left-2 bg-brand-dark/70 text-white text-xs px-2.5 py-1 rounded-lg backdrop-blur-sm font-medium">
+                  Antes
+                </span>
+              </div>
+              <div class="flex-1 rounded-2xl overflow-hidden relative border-2 border-brand-primary/40">
+                <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/1e9b8269-8b1d-45c7-b87c-ab08c0b52bfb_800w.jpg" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-55">
+                <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/1e9b8269-8b1d-45c7-b87c-ab08c0b52bfb_800w.jpg" alt="Después" class="relative z-10 w-full h-full object-contain" loading="lazy" decoding="async">
+                <span class="absolute bottom-2 right-2 bg-brand-primary text-white text-xs px-2.5 py-1 rounded-lg shadow-sm font-medium z-30">
+                  Después
+                </span>
+              </div>
+            </div>
+          </div>
+          <div class="bg-white rounded-3xl p-4 md:p-5 border border-brand-dark/10 shadow-sm">
+            <div class="flex gap-2 mb-2 h-48 md:h-56">
+              <div class="flex-1 rounded-2xl overflow-hidden relative bg-brand-lightGray">
+                <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/e04c7f68-53a6-44e1-a8dc-c24cf044bb17_320w.jpg" alt="Antes" class="w-full h-full object-cover grayscale opacity-80">
+                <span class="absolute bottom-2 left-2 bg-brand-dark/70 text-white text-xs px-2.5 py-1 rounded-lg backdrop-blur-sm font-medium">
+                  Antes
+                </span>
+              </div>
+              <div class="flex-1 rounded-2xl overflow-hidden relative border-2 border-brand-primary/40">
+                <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/bc69a512-2b92-49b9-a5f5-a2598bb61714_320w.jpg" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-55">
+                <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/bc69a512-2b92-49b9-a5f5-a2598bb61714_320w.jpg" alt="Después" class="relative z-10 w-full h-full object-contain" loading="lazy" decoding="async">
+                <span class="absolute bottom-2 right-2 bg-brand-primary text-white text-xs px-2.5 py-1 rounded-lg shadow-sm font-medium z-30">
+                  Después
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-24 bg-brand-cream relative">
+      <div class="max-w-4xl mx-auto px-6 text-center">
+        <h2 class="text-4xl md:text-5xl font-heading font-semibold text-brand-dark tracking-tight mb-6">
+          ¿Listo para consentir a tu mascota?
+        </h2>
+        <p class="text-brand-text text-xl opacity-90 leading-relaxed mb-10 max-w-2xl mx-auto">
+          Reserva una cita y déjanos cuidar a tu compañero con paciencia, cariño
+          y atención.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="https://wa.me/17874454897?text=Hola%2C%20estuve%20viendo%20los%20trabajos%20de%20Marcando%20Huellas%20Grooming%20y%20me%20gustar%C3%ADa%20reservar%20una%20cita.%20Mi%20mascota%20es%20un%28a%29%20____%20de%20tama%C3%B1o%20____." target="_blank" class="w-full sm:w-auto bg-brand-yellow text-brand-dark font-semibold px-8 py-4 rounded-full text-lg hover:-translate-y-1 hover:shadow-xl transition-all duration-300 inline-flex items-center justify-center text-center whitespace-nowrap leading-[1.2]" rel="noopener noreferrer">
+            Reservar por WhatsApp
+          </a>
+          <a href="tel:+17874454897" class="w-full sm:w-auto bg-brand-dark text-white font-medium px-8 py-4 rounded-full text-lg hover:bg-brand-dark/90 transition-all duration-300 inline-flex items-center justify-center text-center whitespace-nowrap leading-[1.2]">
+            Llamar ahora
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div id="lightbox" class="fixed inset-0 z-[100] bg-brand-dark/95 opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4" aria-hidden="true" aria-modal="true" role="dialog">
+      <button id="lightbox-close" class="absolute top-6 right-6 text-white/80 hover:text-white p-2 outline-none focus-visible:ring-2 focus-visible:ring-white rounded-lg z-50" aria-label="Cerrar">
+        <i data-lucide="x" class="w-10 h-10" stroke-width="1.5"></i>
+      </button>
+      <button id="lightbox-prev" class="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-2 bg-brand-dark/50 rounded-full md:bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-white z-50" aria-label="Anterior">
+        <i data-lucide="chevron-left" class="w-10 h-10" stroke-width="1.5"></i>
+      </button>
+      <img id="lightbox-img" src="" alt="Grooming" class="max-w-[95vw] max-h-[85vh] object-contain rounded-xl shadow-2xl transition-transform duration-300 scale-95 relative z-40">
+      <button id="lightbox-next" class="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-2 bg-brand-dark/50 rounded-full md:bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-white z-50" aria-label="Siguiente">
+        <i data-lucide="chevron-right" class="w-10 h-10" stroke-width="1.5"></i>
+      </button>
+    </div>
+
+    <!-- SECTION 2: SERVICES INTRO -->
+
+    <!-- SECTION 3: ABOUT / WHY CHOOSE US -->
+
+    <!-- SECTION 4: SERVICES & PRICING -->
+
+    <!-- SECTION 5: GALLERY -->
+
+    <!-- SECTION 6: TESTIMONIALS (Empty State) -->
+    <section class="py-24 bg-brand-lightTurq bg-paw-pattern relative border-y border-brand-primary/10">
+      <div class="max-w-4xl mx-auto px-6 text-center">
+        <h2 class="text-4xl md:text-5xl font-heading font-semibold text-brand-dark tracking-tight mb-12">
+          Lo que dicen nuestros clientes
+        </h2>
+
+        <div class="bg-white p-10 md:p-16 rounded-[3rem] rounded-bl-none border border-brand-dark/10 shadow-sm relative inline-block max-w-2xl mx-auto">
+          <!-- Decorative Quotes -->
+          <i data-lucide="quote" class="absolute top-6 left-6 w-10 h-10 text-brand-yellow/30" stroke-width="1.5"></i>
+
+          <i data-lucide="messages-square" class="w-16 h-16 text-brand-primary/40 mx-auto mb-6" stroke-width="1"></i>
+          <p class="text-brand-text text-xl md:text-2xl font-medium opacity-80 leading-relaxed font-heading tracking-tight">
+            "Próximamente compartiremos experiencias de clientes y sus
+            mascotas."
+          </p>
+          <div class="mt-8 flex justify-center gap-1">
+            <i data-lucide="star" class="w-5 h-5 text-brand-lightGray fill-brand-lightGray" stroke-width="1"></i>
+            <i data-lucide="star" class="w-5 h-5 text-brand-lightGray fill-brand-lightGray" stroke-width="1"></i>
+            <i data-lucide="star" class="w-5 h-5 text-brand-lightGray fill-brand-lightGray" stroke-width="1"></i>
+            <i data-lucide="star" class="w-5 h-5 text-brand-lightGray fill-brand-lightGray" stroke-width="1"></i>
+            <i data-lucide="star" class="w-5 h-5 text-brand-lightGray fill-brand-lightGray" stroke-width="1"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: FAQ -->
+
+    <!-- SECTION 8: CONTACT & SERVICE AREA -->
+
+    <!-- FOOTER -->
+    <footer class="relative bg-brand-lightTurq pt-48 md:pt-32 pb-12 overflow-hidden mt-24">
+      <!-- Bubble Top Border -->
+      <div class="absolute top-0 left-0 w-full overflow-hidden leading-none z-10 -translate-y-[99%]">
+        <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none" class="w-full h-[80px] md:h-[120px] fill-brand-lightTurq">
+          <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z"></path>
+        </svg>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-6 relative z-20">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 mb-16">
+          <!-- Brand Col -->
+          <div class="lg:col-span-4 flex flex-col items-center md:items-start text-center md:text-left w-full">
+            <a href="index.html" class="flex justify-center md:justify-start mb-4 w-full">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/09f686d6-28a6-4299-ba84-af19d796cc21_800w.png" alt="Marcando Huellas Grooming" class="w-[210px] md:w-[240px] h-auto object-contain">
+            </a>
+            <p class="text-brand-text opacity-80 text-base font-medium mb-6 italic text-center md:text-left w-full">
+              "Porque cada huella merece brillar"
+            </p>
+            <div class="flex gap-3 justify-center md:justify-start w-full">
+              <a href="https://www.instagram.com/marcando_huellasgroomingpr/" target="_blank" class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-brand-dark hover:text-brand-primary hover:-translate-y-1 transition-all shadow-sm" rel="noopener noreferrer" aria-label="Instagram">
+                <svg class="fill-current w-[20px] h-[20px]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" stroke-width="2" data-icon-replaced="true" style="width: 20px; height: 20px; color: rgb(34, 191, 160);">
+                  <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z" class=""></path>
+                </svg>
+              </a>
+              <a href="https://www.facebook.com/share/1DxnKBsawY/?mibextid=wwXIfr" target="_blank" class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-brand-dark hover:text-brand-primary hover:-translate-y-1 transition-all shadow-sm" rel="noopener noreferrer" aria-label="Facebook">
+                <svg class="w-4 h-4 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512">
+                  <path d="M279.14 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06h40.42V6.26S260.43 0 225.36 0c-73.22 0-121.08 44.38-121.08 124.72v70.62H22.89V288h81.39v224h100.17V288z"></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Contact Col -->
+          <div class="lg:col-span-4 flex flex-col items-center md:items-start text-center md:text-left w-full">
+            <h4 class="text-brand-dark text-lg font-semibold tracking-tight font-heading mb-4 md:translate-x-6 text-center md:text-left w-full">
+              Contacto
+            </h4>
+            <ul class="space-y-3 flex flex-col items-center md:items-start w-full">
+              <li class="">
+                <a href="tel:+17874454897" class="text-brand-text opacity-80 hover:text-brand-primary hover:opacity-100 transition-colors text-base flex flex-col md:flex-row items-center md:items-start justify-center md:justify-start gap-1 md:gap-2 w-full text-center md:text-left">
+                  <i data-lucide="phone" class="w-4 h-4" stroke-width="1.5"></i>
+                  787-445-4897
+                </a>
+              </li>
+              <li class="">
+                <a href="mailto:marcandohuellasgrooming@gmail.com" class="text-brand-text opacity-80 hover:text-brand-primary hover:opacity-100 transition-colors text-base flex flex-col md:flex-row items-center md:items-start justify-center md:justify-start gap-1 md:gap-2 w-full text-center md:text-left">
+                  <i data-lucide="mail" class="w-4 h-4 shrink-0 mt-1" stroke-width="1.5"></i>
+                  <span class="break-words text-center md:text-left max-w-[250px] md:max-w-none mx-auto md:mx-0 w-full">
+                    marcandohuellasgrooming@gmail.com
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Hours Col -->
+          <div class="lg:col-span-2 flex flex-col items-center md:items-start text-center md:text-left w-full">
+            <h4 class="text-brand-dark text-lg font-semibold tracking-tight font-heading mb-4 md:translate-x-6 text-center md:text-left w-full">
+              Horario
+            </h4>
+            <ul class="space-y-3 flex flex-col items-center md:items-start w-full">
+              <li class="text-brand-text opacity-80 text-base flex flex-col md:flex-row items-center md:items-start justify-center md:justify-start gap-1 md:gap-2 w-full text-center md:text-left">
+                <i data-lucide="clock" class="w-4 h-4 mt-1 shrink-0" stroke-width="1.5"></i>
+                <div class="text-center md:text-left w-full">
+                  <p class="font-medium text-brand-dark">Lunes a viernes</p>
+                  <p class="">9:00 a. m. – 5:00 p. m.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Links Col -->
+          <div class="lg:col-span-2 flex flex-col items-center md:items-start text-center md:text-left w-full">
+            <h4 class="font-heading font-semibold text-lg text-brand-dark tracking-tight mb-4 text-center md:text-left w-full">
+              Navegación
+            </h4>
+            <ul class="space-y-2 flex flex-col items-center md:items-start w-full">
+              <li class="">
+                <a href="index.html" class="text-brand-text opacity-80 hover:text-brand-primary hover:opacity-100 transition-colors text-base">
+                  Inicio
+                </a>
+              </li>
+              <li class="">
+                <a href="index.html#nosotros" class="text-brand-text opacity-80 hover:text-brand-primary hover:opacity-100 transition-colors text-base">
+                  Nosotros
+                </a>
+              </li>
+              <li class="">
+                <a href="index.html#servicios" class="text-brand-text opacity-80 hover:text-brand-primary hover:opacity-100 transition-colors text-base">
+                  Servicios y Precios
+                </a>
+              </li>
+              <li class="">
+                <a href="/gallery" class="text-brand-text opacity-80 hover:text-brand-primary hover:opacity-100 transition-colors text-base">
+                  Galería
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Bottom Footer -->
+        <div class="pt-8 border-t border-brand-dark/10 flex flex-col md:flex-row items-center justify-center md:justify-between gap-4 text-center md:text-left w-full">
+          <p class="text-brand-text opacity-60 text-sm w-full md:w-auto text-center md:text-left">
+            © 2026 Marcando Huellas Grooming. Todos los derechos reservados.
+          </p>
+          <p class="text-brand-text opacity-40 text-xs w-full md:w-auto text-center md:text-left">
+            Sitio web desarrollado por SC Web Studios
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Javascript for Interactivity -->
+    <script>
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+      }
+      const navbar = document.getElementById('navbar');
+      window.addEventListener('scroll', () => {
+          if (window.scrollY > 50) {
+              navbar.classList.add('bg-white', 'shadow-md', 'py-3');
+              navbar.classList.remove('bg-brand-cream/90', 'shadow-sm', 'py-4');
+          } else {
+              navbar.classList.add('bg-brand-cream/90', 'shadow-sm', 'py-4');
+              navbar.classList.remove('bg-white', 'shadow-md', 'py-3');
+          }
+      });
+      const menuBtn = document.getElementById('menu-btn');
+      const mobileMenuWrapper = document.getElementById('mobile-menu-wrapper');
+      const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
+      const mobileMenuPanel = document.getElementById('mobile-menu-panel');
+      const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+      let isMenuOpen = false;
+      function openMenu() {
+          isMenuOpen = true;
+          if(menuBtn) {
+              menuBtn.classList.add('open');
+              menuBtn.setAttribute('aria-expanded', 'true');
+              menuBtn.setAttribute('aria-label', 'Cerrar menú de navegación');
+          }
+          if(mobileMenuWrapper) mobileMenuWrapper.classList.remove('pointer-events-none');
+          if(mobileMenuOverlay) { mobileMenuOverlay.classList.remove('opacity-0'); mobileMenuOverlay.classList.add('opacity-100'); }
+          if(mobileMenuPanel) { mobileMenuPanel.classList.remove('translate-x-full'); mobileMenuPanel.classList.add('translate-x-0'); }
+          document.documentElement.style.overflow = 'hidden';
+          document.body.style.overflow = 'hidden';
+          setTimeout(() => { if (mobileNavLinks.length) mobileNavLinks[0].focus(); }, 300);
+      }
+      function closeMenu() {
+          isMenuOpen = false;
+          if(menuBtn) {
+              menuBtn.classList.remove('open');
+              menuBtn.setAttribute('aria-expanded', 'false');
+              menuBtn.setAttribute('aria-label', 'Abrir menú de navegación');
+          }
+          if(mobileMenuOverlay) { mobileMenuOverlay.classList.remove('opacity-100'); mobileMenuOverlay.classList.add('opacity-0'); }
+          if(mobileMenuPanel) { mobileMenuPanel.classList.remove('translate-x-0'); mobileMenuPanel.classList.add('translate-x-full'); }
+          setTimeout(() => { if(mobileMenuWrapper) mobileMenuWrapper.classList.add('pointer-events-none'); }, 300);
+          document.documentElement.style.overflow = '';
+          document.body.style.overflow = '';
+          if(menuBtn) menuBtn.focus();
+      }
+      if(menuBtn) { menuBtn.addEventListener('click', () => { if (isMenuOpen) closeMenu(); else openMenu(); }); }
+      if(mobileMenuOverlay) { mobileMenuOverlay.addEventListener('click', closeMenu); }
+      mobileNavLinks.forEach(link => { link.addEventListener('click', closeMenu); });
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isMenuOpen) closeMenu(); });
+      window.addEventListener('resize', () => { if (window.innerWidth > 767 && isMenuOpen) closeMenu(); });
+    </script>
+
+    <script data-aura-video-controller="true">
+      (function () {
+        function playVideo(video) {
+          var promise = video.play();
+          if (promise && typeof promise.catch === "function") {
+            promise.catch(function () {});
+          }
+        }
+
+        function setupVideo(video) {
+          if (video.__auraVideoReady === true) return;
+          video.__auraVideoReady = true;
+          video.removeAttribute("data-aura-video-ready");
+          video.removeAttribute("data-aura-video-played");
+          video.muted = true;
+          video.playsInline = true;
+
+          var preset = video.dataset.auraVideoPreset || "loop-in-view";
+          if (preset === "hover") {
+            video.addEventListener("mouseenter", function () {
+              playVideo(video);
+            });
+            video.addEventListener("mouseleave", function () {
+              video.pause();
+              video.currentTime = 0;
+            });
+            return;
+          }
+
+          if (!("IntersectionObserver" in window)) {
+            playVideo(video);
+            return;
+          }
+
+          var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                if (preset === "play-once" && video.__auraVideoPlayed === true) {
+                  return;
+                }
+                playVideo(video);
+              } else {
+                video.pause();
+              }
+            });
+          }, { threshold: 0.35 });
+
+          if (preset === "play-once") {
+            video.addEventListener("ended", function () {
+              video.__auraVideoPlayed = true;
+            }, { once: true });
+          }
+
+          observer.observe(video);
+        }
+
+        function setupVideos() {
+          document
+            .querySelectorAll("video[data-aura-video-preset]")
+            .forEach(setupVideo);
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", setupVideos);
+        } else {
+          setupVideos();
+        }
+      })();
+    </script>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const galleryCards = document.querySelectorAll('.gallery-card');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const closeBtn = document.getElementById('lightbox-close');
+        const prevBtn = document.getElementById('lightbox-prev');
+        const nextBtn = document.getElementById('lightbox-next');
+        let currentImageIndex = 0;
+        let visibleImages = [];
+        let lastFocusedElement = null;
+
+        function updateLightboxArray() {
+          visibleImages = Array.from(document.querySelectorAll('.gallery-main-image')).map(img => ({ src: img.src, alt: img.alt || '' }));
+        }
+
+        updateLightboxArray();
+
+        function openLightbox(index, triggerElement) {
+          if (visibleImages.length === 0) return;
+          lastFocusedElement = triggerElement;
+          currentImageIndex = index;
+          if(lightboxImg) {
+            lightboxImg.src = visibleImages[currentImageIndex].src;
+            lightboxImg.alt = visibleImages[currentImageIndex].alt;
+          }
+          if(lightbox) {
+            lightbox.classList.remove('opacity-0', 'pointer-events-none');
+            lightbox.setAttribute('aria-hidden', 'false');
+          }
+          setTimeout(() => { if(lightboxImg) { lightboxImg.classList.remove('scale-95'); lightboxImg.classList.add('scale-100'); } }, 50);
+          document.documentElement.style.overflow = 'hidden';
+          document.body.style.overflow = 'hidden';
+          if(closeBtn) closeBtn.focus();
+        }
+
+        function closeLightbox() {
+          if(lightbox) {
+            lightbox.classList.add('opacity-0', 'pointer-events-none');
+            lightbox.setAttribute('aria-hidden', 'true');
+          }
+          if(lightboxImg) {
+            lightboxImg.classList.remove('scale-100');
+            lightboxImg.classList.add('scale-95');
+          }
+          document.documentElement.style.overflow = '';
+          document.body.style.overflow = '';
+          if(lastFocusedElement) lastFocusedElement.focus();
+        }
+
+        function nextImage() {
+          currentImageIndex = (currentImageIndex + 1) % visibleImages.length;
+          if(lightboxImg) {
+            lightboxImg.src = visibleImages[currentImageIndex].src;
+            lightboxImg.alt = visibleImages[currentImageIndex].alt;
+          }
+        }
+
+        function prevImage() {
+          currentImageIndex = (currentImageIndex - 1 + visibleImages.length) % visibleImages.length;
+          if(lightboxImg) {
+            lightboxImg.src = visibleImages[currentImageIndex].src;
+            lightboxImg.alt = visibleImages[currentImageIndex].alt;
+          }
+        }
+
+        galleryCards.forEach((card, idx) => {
+          card.addEventListener('click', () => openLightbox(idx, card));
+          card.addEventListener('keydown', (e) => {
+            if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(idx, card); }
+          });
+        });
+
+        if(closeBtn) closeBtn.addEventListener('click', closeLightbox);
+        if(nextBtn) nextBtn.addEventListener('click', (e) => { e.stopPropagation(); nextImage(); });
+        if(prevBtn) prevBtn.addEventListener('click', (e) => { e.stopPropagation(); prevImage(); });
+        if(lightbox) {
+          lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+        }
+
+        document.addEventListener('keydown', (e) => {
+          if (lightbox && !lightbox.classList.contains('pointer-events-none')) {
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowRight') nextImage();
+            if (e.key === 'ArrowLeft') prevImage();
+          }
+        });
+      });
+    </script>
+  
+</body></html>
