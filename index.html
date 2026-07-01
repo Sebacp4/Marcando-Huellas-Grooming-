@@ -167,7 +167,7 @@ height: 120px;
 </style></head>
   <body class="font-sans text-brand-text bg-brand-cream text-lg antialiased selection:bg-brand-primary selection:text-white">
     <!-- Header -->
-    <header id="navbar" class="fixed top-0 left-0 w-full z-50 transition-all duration-300 backdrop-blur-md border-b border-brand-dark/10 bg-brand-cream/90 shadow-sm py-4">
+    <header id="navbar" class="fixed top-0 left-0 w-full z-50 transition-all duration-300 backdrop-blur-md border-b border-brand-dark/10">
       <div class="max-w-7xl mx-auto px-6 md:px-8 flex justify-between items-center">
         <!-- Logo -->
         <a href="#inicio" class="flex items-center z-50 relative inline-block">
@@ -185,7 +185,7 @@ height: 120px;
           <a href="#servicios" class="font-semibold text-brand-dark hover:text-brand-primary transition-colors text-base">
             Servicios
           </a>
-          <a href="galeria.html" class="font-semibold text-brand-dark hover:text-brand-primary transition-colors text-base">
+          <a href="/gallery" class="font-semibold text-brand-dark hover:text-brand-primary transition-colors text-base">
             Galería
           </a>
           <a href="#contacto" class="font-semibold text-brand-dark hover:text-brand-primary transition-colors text-base">
@@ -209,12 +209,12 @@ height: 120px;
       </div>
     </header>
     <!-- Mobile Navigation Menu -->
-    <div id="mobile-menu-wrapper" class="fixed inset-0 z-40 md:hidden">
+    <div id="mobile-menu-wrapper" class="fixed inset-0 z-40 md:hidden pointer-events-none">
       <!-- Dark Overlay -->
-      <div class="transition-opacity duration-300 ease-in-out absolute top-0 right-0 bottom-0 left-0 bg-brand-dark/60 cursor-pointer" id="mobile-menu-overlay"></div>
+      <div class="absolute inset-0 bg-brand-dark/60 opacity-0 cursor-pointer transition-opacity duration-300 ease-in-out" id="mobile-menu-overlay"></div>
 
       <!-- Sliding Menu Panel -->
-      <div id="mobile-menu-panel" class="absolute top-0 right-0 z-[41] h-[100dvh] w-[85%] max-w-[340px] bg-brand-cream shadow-[-8px_0_24px_rgba(6,61,55,0.20)] transition-transform duration-300 ease-in-out flex flex-col pt-24 pb-8 px-6 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Navegación móvil">
+      <div id="mobile-menu-panel" class="absolute top-0 right-0 z-[41] h-[100dvh] w-[85%] max-w-[340px] bg-brand-cream shadow-[-8px_0_24px_rgba(6,61,55,0.20)] transition-transform duration-300 ease-in-out flex flex-col pt-24 pb-8 px-6 overflow-y-auto translate-x-full" role="dialog" aria-modal="true" aria-label="Navegación móvil">
         <!-- Logo inside menu -->
         <div class="mb-6 border-b border-brand-dark/10 pb-6 shrink-0">
           <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/09f686d6-28a6-4299-ba84-af19d796cc21_800w.png" alt="Marcando Huellas Grooming" class="w-[150px] h-auto object-contain">
@@ -234,7 +234,7 @@ height: 120px;
             Servicios y Precios
           </a>
 
-          <a href="galeria.html" class="mobile-nav-link flex items-center min-h-[52px] text-[17px] font-semibold text-brand-dark hover:text-brand-primary border-b border-brand-dark/10 transition-colors">
+          <a href="/gallery" class="mobile-nav-link flex items-center min-h-[52px] text-[17px] font-semibold text-brand-dark hover:text-brand-primary border-b border-brand-dark/10 transition-colors">
             Galería
           </a>
 
@@ -418,7 +418,7 @@ height: 120px;
             <div class="absolute -inset-4 bg-brand-primary rounded-t-full rounded-b-[4rem] -z-20 -rotate-3 opacity-50"></div>
 
             <div class="aspect-[4/5] rounded-t-full rounded-b-[3rem] overflow-hidden border-2 border-brand-dark relative">
-              <img src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Groomer acariciando a un perro" class="w-full h-full object-cover">
+              <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/d18449b3-9075-4741-bfdc-177f54882854_800w.jpg" alt="Groomer acariciando a un perro" class="w-full h-full object-cover">
             </div>
 
             <!-- Floating Badge -->
@@ -687,6 +687,21 @@ height: 120px;
         </div>
 
         <!-- Pricing Info Strip -->
+        <div class="bg-white rounded-3xl p-6 md:p-8 border border-brand-dark/10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
+          <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center text-brand-dark shrink-0 shadow-sm">
+            <i data-lucide="house" class="w-6 h-6" stroke-width="1.5"></i>
+          </div>
+          <div>
+            <h3 class="font-heading font-semibold text-xl text-brand-dark mb-1">
+              Tarifa de servicio a domicilio
+            </h3>
+            <p class="text-brand-text text-base leading-relaxed">
+              El precio final puede variar según el tamaño, raza, condición del
+              pelaje, comportamiento y servicios adicionales requeridos. Los
+              servicios a domicilio incluyen una tarifa fija adicional de $20.
+            </p>
+          </div>
+        </div>
         <div class="mt-16 bg-white rounded-3xl p-6 md:p-8 border border-brand-dark/10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
           <div class="flex flex-wrap justify-center md:justify-start gap-4">
             <span class="bg-brand-lightTurq text-brand-dark font-medium px-4 py-2 rounded-lg text-sm border border-brand-primary/20">
@@ -842,7 +857,8 @@ height: 120px;
               Los precios comienzan en $40 para perros pequeños, $60 para perros
               medianos y $150 para perros grandes. El precio final puede variar
               según el tamaño, la raza, la condición del pelaje y los servicios
-              adicionales.
+              adicionales. A todos los servicios realizados a domicilio se les
+              añade una tarifa fija de $20 sobre el precio regular.
             </p>
           </div>
 
@@ -1042,9 +1058,9 @@ height: 120px;
                   <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z" class=""></path>
                 </svg>
               </a>
-              <a href="#" target="_blank" class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-brand-dark hover:text-brand-primary hover:-translate-y-1 transition-all shadow-sm" rel="noopener noreferrer">
+              <a href="https://www.facebook.com/profile.php?id=61585538540393&amp;mibextid=wwXIfr&amp;rdid=KPp7ObVOV04WfcPR&amp;share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1DxnKBsawY%2F%3Fmibextid%3DwwXIfr#" target="_blank" class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-brand-dark hover:text-brand-primary hover:-translate-y-1 transition-all shadow-sm" rel="noopener noreferrer">
                 <svg class="w-4 h-4 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512">
-                  <path d="M279.14 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06h40.42V6.26S260.43 0 225.36 0c-73.22 0-121.08 44.38-121.08 124.72v70.62H22.89V288h81.39v224h100.17V288z"></path>
+                  <path d="M279.14 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06h40.42V6.26S260.43 0 225.36 0c-73.22 0-121.08 44.38-121.08 124.72v70.62H22.89V288h81.39v224h100.17V288z" class=""></path>
                 </svg>
               </a>
             </div>
@@ -1133,7 +1149,7 @@ height: 120px;
 
     <!-- Javascript for Interactivity -->
     <script>
-            // Initialize Lucide Icons
+      // Initialize Lucide Icons
       if (
       window.lucide &&
       typeof window.lucide.createIcons === 'function'
@@ -1141,131 +1157,161 @@ height: 120px;
       window.lucide.createIcons();
       }
 
-            // Navbar Scroll Effect
-            const navbar = document.getElementById('navbar');
-            window.addEventListener('scroll', () => {
-                if (window.scrollY > 50) {
-                    navbar.classList.add('bg-white', 'shadow-md', 'py-3');
-                    navbar.classList.remove('bg-brand-cream/90', 'shadow-sm', 'py-4');
-                } else {
-                    navbar.classList.add('bg-brand-cream/90', 'shadow-sm', 'py-4');
-                    navbar.classList.remove('bg-white', 'shadow-md', 'py-3');
-                }
-            });
+      // Navbar Scroll Effect
+      const navbar = document.getElementById('navbar');
+      window.addEventListener('scroll', () => {
+          if (window.scrollY > 50) {
+              navbar.classList.add('bg-white', 'shadow-md', 'py-3');
+              navbar.classList.remove('bg-brand-cream/90', 'shadow-sm', 'py-4');
+          } else {
+              navbar.classList.add('bg-brand-cream/90', 'shadow-sm', 'py-4');
+              navbar.classList.remove('bg-white', 'shadow-md', 'py-3');
+          }
+      });
 
-            // Mobile Menu Toggle
-            const menuBtn = document.getElementById('menu-btn');
-            const mobileMenuWrapper = document.getElementById('mobile-menu-wrapper');
-            const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
-            const mobileMenuPanel = document.getElementById('mobile-menu-panel');
-            const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
-            let isMenuOpen = false;
+      // Mobile Menu Toggle
+      const menuBtn = document.getElementById('menu-btn');
+      const mobileMenuWrapper = document.getElementById('mobile-menu-wrapper');
+      const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
+      const mobileMenuPanel = document.getElementById('mobile-menu-panel');
+      const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+      let isMenuOpen = false;
 
-            function openMenu() {
-                isMenuOpen = true;
-                menuBtn.classList.add('open');
-                menuBtn.setAttribute('aria-expanded', 'true');
+      function openMenu() {
+          isMenuOpen = true;
+          menuBtn.classList.add('open');
+          menuBtn.setAttribute('aria-expanded', 'true');
+          menuBtn.setAttribute('aria-label', 'Cerrar menú de navegación');
 
-                mobileMenuWrapper.classList.remove('pointer-events-none');
-                mobileMenuOverlay.classList.remove('opacity-0');
-                mobileMenuOverlay.classList.add('opacity-100');
+          mobileMenuWrapper.classList.remove('pointer-events-none');
+          mobileMenuOverlay.classList.remove('opacity-0');
+          mobileMenuOverlay.classList.add('opacity-100');
 
-                mobileMenuPanel.classList.remove('translate-x-full');
-                mobileMenuPanel.classList.add('translate-x-0');
+          mobileMenuPanel.classList.remove('translate-x-full');
+          mobileMenuPanel.classList.add('translate-x-0');
 
-                document.documentElement.style.overflow = 'hidden';
-                document.body.style.overflow = 'hidden';
+          document.documentElement.style.overflow = 'hidden';
+          document.body.style.overflow = 'hidden';
 
-                setTimeout(() => {
-                    if (mobileNavLinks.length) mobileNavLinks[0].focus();
-                }, 300);
-            }
+          setTimeout(() => {
+              if (mobileNavLinks.length) mobileNavLinks[0].focus();
+          }, 300);
+      }
 
-            function closeMenu() {
-                isMenuOpen = false;
-                menuBtn.classList.remove('open');
-                menuBtn.setAttribute('aria-expanded', 'false');
+      function closeMenu() {
+          isMenuOpen = false;
+          menuBtn.classList.remove('open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+          menuBtn.setAttribute('aria-label', 'Abrir menú de navegación');
 
-                mobileMenuOverlay.classList.remove('opacity-100');
-                mobileMenuOverlay.classList.add('opacity-0');
+          mobileMenuOverlay.classList.remove('opacity-100');
+          mobileMenuOverlay.classList.add('opacity-0');
 
-                mobileMenuPanel.classList.remove('translate-x-0');
-                mobileMenuPanel.classList.add('translate-x-full');
+          mobileMenuPanel.classList.remove('translate-x-0');
+          mobileMenuPanel.classList.add('translate-x-full');
 
-                setTimeout(() => {
-                    mobileMenuWrapper.classList.add('pointer-events-none');
-                }, 300);
+          document.documentElement.style.overflow = '';
+          document.body.style.overflow = '';
 
-                document.documentElement.style.overflow = '';
-                document.body.style.overflow = '';
-                menuBtn.focus();
-            }
+          setTimeout(() => {
+              mobileMenuWrapper.classList.add('pointer-events-none');
+          }, 300);
 
-            if(menuBtn) {
-                menuBtn.addEventListener('click', () => {
-                    if (isMenuOpen) closeMenu();
-                    else openMenu();
-                });
-            }
+          menuBtn.focus();
+      }
 
-            if(mobileMenuOverlay) {
-                mobileMenuOverlay.addEventListener('click', closeMenu);
-            }
+      if (
+        menuBtn &&
+        mobileMenuWrapper &&
+        mobileMenuOverlay &&
+        mobileMenuPanel
+      ) {
+        isMenuOpen = false;
 
-            mobileNavLinks.forEach(link => {
-                link.addEventListener('click', closeMenu);
-            });
+        menuBtn.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+        menuBtn.setAttribute(
+          'aria-label',
+          'Abrir menú de navegación'
+        );
 
-            window.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && isMenuOpen) {
-                    closeMenu();
-                }
-            });
+        mobileMenuWrapper.classList.add('pointer-events-none');
 
-            window.addEventListener('resize', () => {
-                if (window.innerWidth > 767 && isMenuOpen) {
-                    closeMenu();
-                }
-            });
+        mobileMenuOverlay.classList.remove('opacity-100');
+        mobileMenuOverlay.classList.add('opacity-0');
 
-            // Horizontal Gallery Drag to Scroll
-            const gallery = document.getElementById('gallery-container');
-            if(gallery) {
-                let isDown = false;
-                let startX;
-                let scrollLeft;
+        mobileMenuPanel.classList.remove('translate-x-0');
+        mobileMenuPanel.classList.add('translate-x-full');
 
-                gallery.addEventListener('mousedown', (e) => {
-                    isDown = true;
-                    gallery.classList.add('cursor-grabbing');
-                    gallery.classList.remove('cursor-grab');
-                    startX = e.pageX - gallery.offsetLeft;
-                    scrollLeft = gallery.scrollLeft;
-                    gallery.classList.remove('snap-mandatory');
-                });
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+      }
 
-                gallery.addEventListener('mouseleave', () => {
-                    isDown = false;
-                    gallery.classList.remove('cursor-grabbing');
-                    gallery.classList.add('cursor-grab');
-                    gallery.classList.add('snap-mandatory');
-                });
+      if(menuBtn) {
+          menuBtn.addEventListener('click', () => {
+              if (isMenuOpen) closeMenu();
+              else openMenu();
+          });
+      }
 
-                gallery.addEventListener('mouseup', () => {
-                    isDown = false;
-                    gallery.classList.remove('cursor-grabbing');
-                    gallery.classList.add('cursor-grab');
-                    gallery.classList.add('snap-mandatory');
-                });
+      if(mobileMenuOverlay) {
+          mobileMenuOverlay.addEventListener('click', closeMenu);
+      }
 
-                gallery.addEventListener('mousemove', (e) => {
-                    if (!isDown) return;
-                    e.preventDefault();
-                    const x = e.pageX - gallery.offsetLeft;
-                    const walk = (x - startX) * 2;
-                    gallery.scrollLeft = scrollLeft - walk;
-                });
-            }
+      mobileNavLinks.forEach(link => {
+          link.addEventListener('click', closeMenu);
+      });
+
+      window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && isMenuOpen) {
+              closeMenu();
+          }
+      });
+
+      window.addEventListener('resize', () => {
+          if (window.innerWidth > 767 && isMenuOpen) {
+              closeMenu();
+          }
+      });
+
+      // Horizontal Gallery Drag to Scroll
+      const gallery = document.getElementById('gallery-container');
+      if(gallery) {
+          let isDown = false;
+          let startX;
+          let scrollLeft;
+
+          gallery.addEventListener('mousedown', (e) => {
+              isDown = true;
+              gallery.classList.add('cursor-grabbing');
+              gallery.classList.remove('cursor-grab');
+              startX = e.pageX - gallery.offsetLeft;
+              scrollLeft = gallery.scrollLeft;
+              gallery.classList.remove('snap-mandatory');
+          });
+
+          gallery.addEventListener('mouseleave', () => {
+              isDown = false;
+              gallery.classList.remove('cursor-grabbing');
+              gallery.classList.add('cursor-grab');
+              gallery.classList.add('snap-mandatory');
+          });
+
+          gallery.addEventListener('mouseup', () => {
+              isDown = false;
+              gallery.classList.remove('cursor-grabbing');
+              gallery.classList.add('cursor-grab');
+              gallery.classList.add('snap-mandatory');
+          });
+
+          gallery.addEventListener('mousemove', (e) => {
+              if (!isDown) return;
+              e.preventDefault();
+              const x = e.pageX - gallery.offsetLeft;
+              const walk = (x - startX) * 2;
+              gallery.scrollLeft = scrollLeft - walk;
+          });
+      }
     </script>
 
     <script data-aura-video-controller="true">
